@@ -8,6 +8,12 @@ const STATS_TIMEOUT = 10000;
 let statsCacheMemory = null;
 let themeMemory = null;
 
+const themeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+window.addEventListener("pageshow", function () {
+  syncNavigationAfterLayout();
+});
+
 document.addEventListener("DOMContentLoaded", function () {
   initTheme();
   initYear();
@@ -22,6 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initServiceAccordion();
   initOpenStatus();
   initCopyPhone();
+  initHeaderShrink();
   loadStatistik();
 });
 
@@ -30,30 +37,45 @@ function prefersReducedMotion() {
 }
 
 function initTheme() {
-  const toggle = document.getElementById("themeToggle");
+  const toggle = document.getElementById("toggle");
   const root = document.documentElement;
-
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const initial = themeMemory || (prefersDark ? "dark" : "light");
+  const initial = themeMemory || (themeMediaQuery.matches ? "dark" : "light");
 
   applyTheme(initial);
 
-  if (!toggle) return;
+  if (toggle) {
+    toggle.addEventListener("change", function () {
+      const next = toggle.checked ? "dark" : "light";
+      themeMemory = next;
+      applyTheme(next);
+    });
+  }
 
-  toggle.addEventListener("click", function () {
-    const current = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
-    const next = current === "dark" ? "light" : "dark";
-    themeMemory = next;
-    applyTheme(next);
-  });
+  const handleSystemThemeChange = function (event) {
+    if (themeMemory) return;
+    applyTheme(event.matches ? "dark" : "light");
+  };
+
+  if (typeof themeMediaQuery.addEventListener === "function") {
+    themeMediaQuery.addEventListener("change", handleSystemThemeChange);
+  } else if (typeof themeMediaQuery.addListener === "function") {
+    themeMediaQuery.addListener(handleSystemThemeChange);
+  }
 
   function applyTheme(mode) {
     if (mode === "dark") {
       root.setAttribute("data-theme", "dark");
-      toggle?.setAttribute("aria-pressed", "true");
     } else {
       root.removeAttribute("data-theme");
-      toggle?.setAttribute("aria-pressed", "false");
+    }
+
+    if (toggle) {
+      toggle.checked = mode === "dark";
+      toggle.setAttribute("aria-checked", String(mode === "dark"));
+      toggle.setAttribute(
+        "aria-label",
+        mode === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap",
+      );
     }
   }
 }
@@ -74,11 +96,15 @@ function initMobileNav() {
   navToggle.addEventListener("click", function () {
     const isOpen = mainNavMenu.classList.toggle("nav-open");
     navToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    navToggle.setAttribute("aria-label", isOpen ? "Tutup menu navigasi" : "Buka menu navigasi");
+    navToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Tutup menu navigasi" : "Buka menu navigasi",
+    );
   });
 
   mainNavMenu.querySelectorAll(".nav-link").forEach((link) => {
     link.addEventListener("click", function () {
+      if (window.innerWidth > 820) return;
       mainNavMenu.classList.remove("nav-open");
       navToggle.setAttribute("aria-expanded", "false");
       navToggle.setAttribute("aria-label", "Buka menu navigasi");
@@ -92,16 +118,35 @@ function initMobileNav() {
       navToggle.setAttribute("aria-label", "Buka menu navigasi");
     }
   });
+
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 820) {
+      mainNavMenu.classList.remove("nav-open");
+      navToggle.setAttribute("aria-expanded", "false");
+      navToggle.setAttribute("aria-label", "Buka menu navigasi");
+    }
+  });
 }
 
 function initNavigation() {
   const navLinks = document.querySelectorAll(".nav-link");
   const sections = document.querySelectorAll("section[id]");
+  const indicator = document.getElementById("navIndicator");
 
   if (!navLinks.length || !sections.length) return;
 
+  function moveIndicator() {
+    if (window.innerWidth <= 820) return;
+
+    const activeLink = document.querySelector(".nav-link.active");
+    if (!indicator || !activeLink) return;
+
+    indicator.style.width = `${activeLink.offsetWidth}px`;
+    indicator.style.transform = `translateX(${activeLink.offsetLeft - 6}px)`;
+  }
+
   function updateActiveLink() {
-    let current = "";
+    let current = sections[0]?.getAttribute("id") || "";
     const headerOffset = window.innerWidth <= 820 ? 120 : 146;
     const scrollPosition = window.scrollY + headerOffset;
 
@@ -109,8 +154,11 @@ function initNavigation() {
       const sectionTop = section.offsetTop;
       const sectionHeight = section.offsetHeight;
 
-      if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-        current = section.getAttribute("id");
+      if (
+        scrollPosition >= sectionTop &&
+        scrollPosition < sectionTop + sectionHeight
+      ) {
+        current = section.getAttribute("id") || current;
       }
     });
 
@@ -121,6 +169,8 @@ function initNavigation() {
         link.classList.add("active");
       }
     });
+
+    moveIndicator();
   }
 
   let ticking = false;
@@ -137,7 +187,18 @@ function initNavigation() {
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", updateActiveLink);
+  window.addEventListener("load", updateActiveLink);
   updateActiveLink();
+}
+
+function syncNavigationAfterLayout() {
+  const activeLink = document.querySelector(".nav-link.active");
+  const indicator = document.getElementById("navIndicator");
+
+  if (!indicator || !activeLink || window.innerWidth <= 820) return;
+
+  indicator.style.width = `${activeLink.offsetWidth}px`;
+  indicator.style.transform = `translateX(${activeLink.offsetLeft - 6}px)`;
 }
 
 function initScrollProgress() {
@@ -146,7 +207,8 @@ function initScrollProgress() {
 
   function update() {
     const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const docHeight =
+      document.documentElement.scrollHeight - window.innerHeight;
     const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
     bar.style.width = `${Math.min(Math.max(progress, 0), 100)}%`;
   }
@@ -164,10 +226,42 @@ function initScrollProgress() {
         ticking = true;
       }
     },
-    { passive: true }
+    { passive: true },
   );
 
   window.addEventListener("resize", update);
+  update();
+}
+
+function initHeaderShrink() {
+  const header = document.querySelector(".site-header");
+  if (!header) return;
+
+  const shrinkThreshold = 40;
+  let ticking = false;
+
+  function update() {
+    if (window.scrollY > shrinkThreshold) {
+      header.classList.add("is-scrolled");
+    } else {
+      header.classList.remove("is-scrolled");
+    }
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          update();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    },
+    { passive: true },
+  );
+
   update();
 }
 
@@ -237,7 +331,9 @@ function initBackToTop() {
 }
 
 function initRevealAnimations() {
-  const animateElements = document.querySelectorAll(".reveal-up, .animate-on-scroll");
+  const animateElements = document.querySelectorAll(
+    ".reveal-up, .animate-on-scroll",
+  );
   if (!animateElements.length) return;
 
   if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
@@ -260,7 +356,7 @@ function initRevealAnimations() {
     {
       threshold: 0.12,
       rootMargin: "0px 0px -40px 0px",
-    }
+    },
   );
 
   animateElements.forEach((el) => observer.observe(el));
@@ -280,7 +376,8 @@ function initServiceFilter() {
 
     items.forEach((item) => {
       const title = item.querySelector("h3")?.textContent.toLowerCase() || "";
-      const desc = item.querySelector(".service-main p")?.textContent.toLowerCase() || "";
+      const desc =
+        item.querySelector(".service-main p")?.textContent.toLowerCase() || "";
       const keywords = (item.getAttribute("data-keywords") || "").toLowerCase();
       const haystack = `${title} ${desc} ${keywords}`;
       const match = query === "" || haystack.includes(query);
@@ -306,22 +403,36 @@ function initServiceAccordion() {
   const triggers = document.querySelectorAll(".service-card-trigger");
   if (!triggers.length) return;
 
-  triggers.forEach((trigger) => {
+  triggers.forEach((trigger, index) => {
+    const item = trigger.closest(".service-item");
+    const extra = item?.querySelector(".service-extra");
+    const toggle = trigger.querySelector(".service-toggle");
+    const extraId = `service-extra-${index + 1}`;
+
+    if (extra) {
+      extra.id = extraId;
+      trigger.setAttribute("aria-controls", extraId);
+    }
+
     trigger.addEventListener("click", function () {
-      const item = this.closest(".service-item");
+      const currentItem = this.closest(".service-item");
       const isOpen = this.getAttribute("aria-expanded") === "true";
-      const toggle = this.querySelector(".service-toggle");
+      const currentToggle = this.querySelector(".service-toggle");
 
       this.setAttribute("aria-expanded", isOpen ? "false" : "true");
 
-      if (toggle) {
-        toggle.textContent = isOpen ? "+" : "×";
+      if (currentToggle) {
+        currentToggle.textContent = isOpen ? "+" : "×";
       }
 
-      if (item) {
-        item.classList.toggle("is-open", !isOpen);
+      if (currentItem) {
+        currentItem.classList.toggle("is-open", !isOpen);
       }
     });
+
+    if (toggle) {
+      toggle.textContent = "+";
+    }
   });
 }
 
@@ -437,13 +548,17 @@ function updateStatBars(data) {
   const barPerempuan = document.getElementById("barPerempuan");
   const barKK = document.getElementById("barKK");
 
-  const maxRef = Math.max(total, 1);
+  const maxRef = Math.max(total, laki, perempuan, keluarga, 1);
 
   requestAnimationFrame(() => {
-    if (barTotal) barTotal.style.width = "100%";
-    if (barLaki) barLaki.style.width = `${Math.min((laki / maxRef) * 100, 100)}%`;
-    if (barPerempuan) barPerempuan.style.width = `${Math.min((perempuan / maxRef) * 100, 100)}%`;
-    if (barKK) barKK.style.width = `${Math.min((keluarga / maxRef) * 100, 100)}%`;
+    if (barTotal)
+      barTotal.style.width = `${Math.min((total / maxRef) * 100, 100)}%`;
+    if (barLaki)
+      barLaki.style.width = `${Math.min((laki / maxRef) * 100, 100)}%`;
+    if (barPerempuan)
+      barPerempuan.style.width = `${Math.min((perempuan / maxRef) * 100, 100)}%`;
+    if (barKK)
+      barKK.style.width = `${Math.min((keluarga / maxRef) * 100, 100)}%`;
   });
 }
 
@@ -470,7 +585,8 @@ function setStatNumbers(data, animate = true) {
 
   if (totalElement) totalElement.textContent = total.toLocaleString("id-ID");
   if (lakiElement) lakiElement.textContent = laki.toLocaleString("id-ID");
-  if (perempuanElement) perempuanElement.textContent = perempuan.toLocaleString("id-ID");
+  if (perempuanElement)
+    perempuanElement.textContent = perempuan.toLocaleString("id-ID");
   if (kkElement) kkElement.textContent = keluarga.toLocaleString("id-ID");
 }
 
@@ -493,7 +609,8 @@ function setStatsUnavailable() {
   });
 
   if (statusEl) {
-    statusEl.textContent = "Data statistik belum dapat dimuat. Menampilkan data terakhir jika tersedia.";
+    statusEl.textContent =
+      "Data statistik belum dapat dimuat. Menampilkan data terakhir jika tersedia.";
   }
 }
 

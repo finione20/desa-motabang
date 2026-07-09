@@ -1,620 +1,864 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Desa Motabang</title>
-  <meta name="description" content="Website resmi Desa Motabang, Kecamatan Lolak, Kabupaten Bolaang Mongondow, Sulawesi Utara. Informasi profil desa, lokasi, layanan administrasi, data kependudukan, dan pengumuman.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/index.css">
-</head>
-<body>
-  <a href="#mainContent" class="skip-link">Lewati ke konten utama</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Desa Motabang</title>
+    <meta
+      name="description"
+      content="Website resmi Desa Motabang, Kecamatan Lolak, Kabupaten Bolaang Mongondow, Sulawesi Utara. Informasi profil desa, lokasi, layanan administrasi, data kependudukan, dan pengumuman."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/index.css" />
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link">Lewati ke konten utama</a>
 
-  <div class="scroll-progress" aria-hidden="true">
-    <span id="scrollProgressBar"></span>
-  </div>
-
-  <header class="site-header" id="top">
-    <div class="container header-inner">
-      <a href="#beranda" class="brand" aria-label="Beranda Desa Motabang">
-        <div class="brand-logo">
-          <img src="assets/logodesa.png" alt="Logo Desa Motabang">
-        </div>
-        <div class="brand-copy">
-          <span class="brand-label">Website Resmi</span>
-          <strong>Desa Motabang</strong>
-          <small>Kecamatan Lolak, Kabupaten Bolaang Mongondow</small>
-        </div>
-      </a>
-
-      <div class="header-actions">
-        <button
-          type="button"
-          class="theme-toggle"
-          id="themeToggle"
-          aria-label="Ganti tampilan gelap atau terang"
-          aria-pressed="false"
-        >
-          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-
-        <a href="login.html" class="btn btn-primary">Login Admin</a>
-
-        <button
-          class="nav-toggle"
-          type="button"
-          id="navToggle"
-          aria-label="Buka menu navigasi"
-          aria-controls="mainNavMenu"
-          aria-expanded="false"
-        >
-          <span class="nav-toggle-bars" aria-hidden="true"></span>
-        </button>
-      </div>
+    <div class="scroll-progress" aria-hidden="true">
+      <span id="scrollProgressBar"></span>
     </div>
-  </header>
 
-  <nav class="main-nav" id="navbar" aria-label="Navigasi utama">
-    <div class="container nav-inner" id="mainNavMenu">
-      <a href="#beranda" class="nav-link active" data-section="beranda">Beranda</a>
-      <a href="#profil" class="nav-link" data-section="profil">Profil</a>
-      <a href="#peta" class="nav-link" data-section="peta">Lokasi</a>
-      <a href="#statistik" class="nav-link" data-section="statistik">Statistik</a>
-      <a href="#pengumuman" class="nav-link" data-section="pengumuman">Pengumuman</a>
-      <a href="#layanan" class="nav-link" data-section="layanan">Layanan</a>
-      <a href="#kontak" class="nav-link" data-section="kontak">Kontak</a>
-    </div>
-  </nav>
-
-  <main id="mainContent">
-    <section class="section opening-section" id="beranda">
-      <div class="container">
-        <div class="opening-shell">
-          <div class="opening-copy">
-            <p class="section-kicker reveal-up">Website Resmi Desa</p>
-            <h1 class="opening-title reveal-up" style="--d:1">
-              Desa Motabang
-              <span>Kecamatan Lolak, Kabupaten Bolaang Mongondow, Sulawesi Utara</span>
-            </h1>
-            <p class="opening-text reveal-up" style="--d:2">
-              Selamat datang di website resmi Desa Motabang. Website ini menyediakan informasi profil desa, lokasi desa, layanan administrasi, data kependudukan, dan informasi penting lainnya untuk masyarakat.
-            </p>
-
-            <div class="opening-actions reveal-up" style="--d:3">
-              <a href="#profil" class="btn btn-primary">Lihat Profil Desa</a>
-              <a href="#layanan" class="btn btn-secondary">Layanan Administrasi</a>
-            </div>
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a href="#beranda" class="brand" aria-label="Beranda Desa Motabang">
+          <div class="brand-logo">
+            <img src="assets/logodesa.png" alt="Logo Desa Motabang" />
           </div>
+          <div class="brand-copy">
+            <span class="brand-label">Website Resmi</span>
+            <strong>Desa Motabang</strong>
+            <small>Kecamatan Lolak, Kabupaten Bolaang Mongondow</small>
+          </div>
+        </a>
 
-          <aside class="opening-aside reveal-up" style="--d:2" aria-label="Informasi singkat desa">
-            <div class="aside-note">
-              <span class="aside-note-label">Informasi Singkat</span>
-              <h2>Desa Motabang</h2>
-            </div>
+        <div class="header-actions">
+          <label class="switch" aria-label="Ganti tampilan gelap atau terang">
+            <input type="checkbox" class="input__check" id="toggle" />
+            <span class="slider"></span>
+          </label>
 
-            <div class="aside-story-list">
-              <button type="button" class="story-link" data-target="profil">
-                <span class="story-no">01</span>
-                <span class="story-body">
-                  <strong>Wilayah Desa</strong>
-                  <small>Desa Motabang berada di Kecamatan Lolak, Kabupaten Bolaang Mongondow, Provinsi Sulawesi Utara.</small>
-                </span>
-              </button>
+          <a href="login.html" class="btn btn-primary">Login Admin</a>
 
-              <button type="button" class="story-link" data-target="peta">
-                <span class="story-no">02</span>
-                <span class="story-body">
-                  <strong>Jumlah Dusun</strong>
-                  <small>Desa Motabang terdiri dari 8 dusun yang tersebar dalam wilayah desa.</small>
-                </span>
-              </button>
-
-              <button type="button" class="story-link" data-target="layanan">
-                <span class="story-no">03</span>
-                <span class="story-body">
-                  <strong>Pelayanan Desa</strong>
-                  <small>Masyarakat dapat memperoleh informasi layanan administrasi desa melalui halaman ini atau datang langsung ke kantor desa.</small>
-                </span>
-              </button>
-            </div>
-          </aside>
-        </div>
-
-        <div class="opening-ribbon reveal-up" style="--d:4" role="list" aria-label="Karakter desa">
-          <span role="listitem">8 dusun</span>
-          <span role="listitem">Pertanian dan perikanan</span>
-          <span role="listitem">Gotong royong masyarakat</span>
-          <span role="listitem">Pelayanan administrasi desa</span>
+          <button
+            class="nav-toggle"
+            type="button"
+            id="navToggle"
+            aria-label="Buka menu navigasi"
+            aria-controls="mainNavMenu"
+            aria-expanded="false"
+          >
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+          </button>
         </div>
       </div>
-    </section>
+    </header>
 
-    <section class="section profile-section" id="profil">
+    <nav class="main-nav" id="navbar" aria-label="Navigasi utama">
       <div class="container">
-        <div class="profile-editorial">
-          <div class="section-head reveal-up">
-            <p class="section-kicker">Profil Desa</p>
-            <h2>Profil Singkat Desa Motabang</h2>
-            <p class="section-text">
-              Desa Motabang adalah salah satu desa yang berada di Kecamatan Lolak, Kabupaten Bolaang Mongondow, Provinsi Sulawesi Utara.
-            </p>
+        <div class="nav-pill">
+          <div class="nav-inner" id="mainNavMenu">
+            <span
+              class="nav-indicator"
+              id="navIndicator"
+              aria-hidden="true"
+            ></span>
+            <a href="#beranda" class="nav-link active" data-section="beranda"
+              >Beranda</a
+            >
+            <a href="#profil" class="nav-link" data-section="profil">Profil</a>
+            <a href="#peta" class="nav-link" data-section="peta">Lokasi</a>
+            <a href="#statistik" class="nav-link" data-section="statistik"
+              >Statistik</a
+            >
+            <a href="#pengumuman" class="nav-link" data-section="pengumuman"
+              >Pengumuman</a
+            >
+            <a href="#layanan" class="nav-link" data-section="layanan"
+              >Layanan</a
+            >
+            <a href="#kontak" class="nav-link" data-section="kontak">Kontak</a>
           </div>
-
-          <div class="profile-facts reveal-up">
-            <article class="fact-block">
-              <span class="fact-label">Nama Desa</span>
-              <strong>Motabang</strong>
-            </article>
-            <article class="fact-block">
-              <span class="fact-label">Kecamatan</span>
-              <strong>Lolak</strong>
-            </article>
-            <article class="fact-block">
-              <span class="fact-label">Kabupaten</span>
-              <strong>Bolaang Mongondow</strong>
-            </article>
-            <article class="fact-block">
-              <span class="fact-label">Provinsi</span>
-              <strong>Sulawesi Utara</strong>
-            </article>
-            <article class="fact-block">
-              <span class="fact-label">Jumlah Dusun</span>
-              <strong>8 Dusun</strong>
-            </article>
-            <article class="fact-block">
-              <span class="fact-label">Pelayanan</span>
-              <strong>Kantor Desa</strong>
-            </article>
-          </div>
-        </div>
-
-        <div class="profile-narrative reveal-up">
-          <article class="narrative-card narrative-card-wide">
-            <span class="narrative-index">A</span>
-            <div>
-              <h3>Wilayah Desa</h3>
-              <p>
-                Desa Motabang termasuk dalam wilayah Kecamatan Lolak. Wilayah desa dikenal memiliki karakter pesisir dan perbukitan yang mendukung kehidupan masyarakat.
-              </p>
-            </div>
-          </article>
-
-          <article class="narrative-card">
-            <span class="narrative-index">B</span>
-            <div>
-              <h3>Mata Pencaharian</h3>
-              <p>
-                Masyarakat Desa Motabang umumnya bekerja pada sektor pertanian, perikanan, dan kegiatan ekonomi masyarakat lainnya.
-              </p>
-            </div>
-          </article>
-
-          <article class="narrative-card">
-            <span class="narrative-index">C</span>
-            <div>
-              <h3>Fasilitas Pendidikan</h3>
-              <p>
-                Di Desa Motabang terdapat fasilitas pendidikan seperti SD Negeri 1 Motabang, SD Negeri 2 Motabang, TK Molosing, dan TK Sinar Lestari Motabang.
-              </p>
-            </div>
-          </article>
         </div>
       </div>
-    </section>
+    </nav>
 
-    <section class="section territory-section" id="peta">
-      <div class="container">
-        <div class="territory-layout territory-layout-map">
-          <div class="territory-copy reveal-up">
-            <p class="section-kicker">Lokasi Desa</p>
-            <h2>Lokasi Desa Motabang</h2>
-            <p class="section-text">
-              Peta berikut menampilkan lokasi Desa Motabang di Kecamatan Lolak, Kabupaten Bolaang Mongondow. Masyarakat dapat menggunakan peta ini untuk melihat posisi desa dan membuka rute perjalanan melalui Google Maps.
-            </p>
-          </div>
-
-          <div class="territory-stage territory-stage-map reveal-up">
-            <div class="map-embed-card">
-              <div class="map-embed-head">
-                <div>
-                  <span class="map-mini-label">Google Maps</span>
-                  <h3>Letak Desa Motabang</h3>
-                </div>
-                <a
-                  href="https://www.google.com/maps/search/?api=1&query=Desa+Motabang,+Lolak,+Bolaang+Mongondow,+Sulawesi+Utara"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-secondary btn-sm"
+    <main id="mainContent">
+      <section class="section opening-section" id="beranda">
+        <div class="container">
+          <div class="opening-shell">
+            <div class="opening-copy">
+              <p class="section-kicker reveal-up">Website Resmi Desa</p>
+              <h1 class="opening-title reveal-up" style="--d: 1">
+                Desa Motabang
+                <span
+                  >Kecamatan Lolak, Kabupaten Bolaang Mongondow, Sulawesi
+                  Utara</span
                 >
-                  Buka Peta
-                </a>
-              </div>
+              </h1>
+              <p class="opening-text reveal-up" style="--d: 2">
+                Selamat datang di website resmi Desa Motabang. Website ini
+                menyediakan informasi profil desa, lokasi desa, layanan
+                administrasi, data kependudukan, dan informasi penting lainnya
+                untuk masyarakat.
+              </p>
 
-              <div class="map-frame-wrap">
-                <iframe
-                  title="Peta Google Maps Desa Motabang"
-                  src="https://www.google.com/maps?q=Desa%20Motabang%2C%20Lolak%2C%20Bolaang%20Mongondow%2C%20Sulawesi%20Utara&z=14&output=embed"
-                  loading="lazy"
-                  referrerpolicy="no-referrer-when-downgrade"
-                  allowfullscreen
-                ></iframe>
+              <div class="opening-actions reveal-up" style="--d: 3">
+                <a href="#profil" class="btn btn-primary">Lihat Profil Desa</a>
+                <a href="#layanan" class="btn btn-secondary"
+                  >Layanan Administrasi</a
+                >
               </div>
             </div>
 
-            <aside class="map-side-panel">
-              <article class="official-card reveal-up">
-                <div class="official-badges">
-                  <img src="assets/logodesa.png" alt="Logo Desa Motabang" class="official-badge">
-                  <img src="assets/lambangkab.png" alt="Lambang Kabupaten Bolaang Mongondow" class="official-badge">
+            <aside
+              class="opening-aside reveal-up"
+              style="--d: 2"
+              aria-label="Informasi singkat desa"
+            >
+              <div class="aside-note">
+                <span class="aside-note-label">Informasi Singkat</span>
+                <h2>Desa Motabang</h2>
+              </div>
+
+              <div class="aside-story-list">
+                <button type="button" class="story-link" data-target="profil">
+                  <span class="story-no">01</span>
+                  <span class="story-body">
+                    <strong>Wilayah Desa</strong>
+                    <small
+                      >Desa Motabang berada di Kecamatan Lolak, Kabupaten
+                      Bolaang Mongondow, Provinsi Sulawesi Utara.</small
+                    >
+                  </span>
+                </button>
+
+                <button type="button" class="story-link" data-target="peta">
+                  <span class="story-no">02</span>
+                  <span class="story-body">
+                    <strong>Jumlah Dusun</strong>
+                    <small
+                      >Desa Motabang terdiri dari 8 dusun yang tersebar dalam
+                      wilayah desa.</small
+                    >
+                  </span>
+                </button>
+
+                <button type="button" class="story-link" data-target="layanan">
+                  <span class="story-no">03</span>
+                  <span class="story-body">
+                    <strong>Pelayanan Desa</strong>
+                    <small
+                      >Masyarakat dapat memperoleh informasi layanan
+                      administrasi desa melalui halaman ini atau datang langsung
+                      ke kantor desa.</small
+                    >
+                  </span>
+                </button>
+              </div>
+            </aside>
+          </div>
+
+          <div
+            class="opening-ribbon reveal-up"
+            style="--d: 4"
+            role="list"
+            aria-label="Karakter desa"
+          >
+            <span role="listitem">8 dusun</span>
+            <span role="listitem">Pertanian dan perikanan</span>
+            <span role="listitem">Gotong royong masyarakat</span>
+            <span role="listitem">Pelayanan administrasi desa</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section profile-section" id="profil">
+        <div class="container">
+          <div class="profile-editorial">
+            <div class="section-head reveal-up">
+              <p class="section-kicker">Profil Desa</p>
+              <h2>Profil Singkat Desa Motabang</h2>
+              <p class="section-text">
+                Desa Motabang adalah salah satu desa yang berada di Kecamatan
+                Lolak, Kabupaten Bolaang Mongondow, Provinsi Sulawesi Utara.
+              </p>
+            </div>
+
+            <div class="profile-facts reveal-up">
+              <article class="fact-block">
+                <span class="fact-label">Nama Desa</span>
+                <strong>Motabang</strong>
+              </article>
+              <article class="fact-block">
+                <span class="fact-label">Kecamatan</span>
+                <strong>Lolak</strong>
+              </article>
+              <article class="fact-block">
+                <span class="fact-label">Kabupaten</span>
+                <strong>Bolaang Mongondow</strong>
+              </article>
+              <article class="fact-block">
+                <span class="fact-label">Provinsi</span>
+                <strong>Sulawesi Utara</strong>
+              </article>
+              <article class="fact-block">
+                <span class="fact-label">Jumlah Dusun</span>
+                <strong>8 Dusun</strong>
+              </article>
+              <article class="fact-block">
+                <span class="fact-label">Pelayanan</span>
+                <strong>Kantor Desa</strong>
+              </article>
+            </div>
+          </div>
+
+          <div class="profile-narrative reveal-up">
+            <div class="flip-card">
+              <div class="flip-content">
+                <div class="flip-back">
+                  <div class="flip-back-content">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="42"
+                      height="42"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    >
+                      <path
+                        d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z"
+                      ></path>
+                      <circle cx="12" cy="10" r="2.4"></circle>
+                    </svg>
+                    <strong>Wilayah Desa</strong>
+                  </div>
+                </div>
+                <div class="flip-front">
+                  <span class="flip-index">A</span>
+                  <div class="flip-front-content">
+                    <small class="flip-badge">Geografis</small>
+                    <div class="flip-description">
+                      <p class="flip-title">Wilayah Desa</p>
+                      <p class="flip-footer">
+                        Desa Motabang termasuk dalam wilayah Kecamatan Lolak.
+                        Wilayah desa dikenal memiliki karakter pesisir dan
+                        perbukitan yang mendukung kehidupan masyarakat.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flip-card">
+              <div class="flip-content">
+                <div class="flip-back">
+                  <div class="flip-back-content">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="42"
+                      height="42"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    >
+                      <path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6"></path>
+                    </svg>
+                    <strong>Mata Pencaharian</strong>
+                  </div>
+                </div>
+                <div class="flip-front">
+                  <span class="flip-index">B</span>
+                  <div class="flip-front-content">
+                    <small class="flip-badge">Ekonomi</small>
+                    <div class="flip-description">
+                      <p class="flip-title">Mata Pencaharian</p>
+                      <p class="flip-footer">
+                        Masyarakat Desa Motabang umumnya bekerja pada sektor
+                        pertanian, perikanan, dan kegiatan ekonomi masyarakat
+                        lainnya.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flip-card">
+              <div class="flip-content">
+                <div class="flip-back">
+                  <div class="flip-back-content">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="42"
+                      height="42"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    >
+                      <path d="M12 4 2 9l10 5 10-5-10-5Z"></path>
+                      <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"></path>
+                    </svg>
+                    <strong>Fasilitas Pendidikan</strong>
+                  </div>
+                </div>
+                <div class="flip-front">
+                  <span class="flip-index">C</span>
+                  <div class="flip-front-content">
+                    <small class="flip-badge">Pendidikan</small>
+                    <div class="flip-description">
+                      <p class="flip-title">Fasilitas Pendidikan</p>
+                      <p class="flip-footer">
+                        Di Desa Motabang terdapat SD Negeri 1 Motabang, SD
+                        Negeri 2 Motabang, TK Molosing, dan TK Sinar Lestari
+                        Motabang.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section territory-section" id="peta">
+        <div class="container">
+          <div class="territory-layout territory-layout-map">
+            <div class="territory-copy reveal-up">
+              <p class="section-kicker">Lokasi Desa</p>
+              <h2>Lokasi Desa Motabang</h2>
+              <p class="section-text">
+                Peta berikut menampilkan lokasi Desa Motabang di Kecamatan
+                Lolak, Kabupaten Bolaang Mongondow. Masyarakat dapat menggunakan
+                peta ini untuk melihat posisi desa dan membuka rute perjalanan
+                melalui Google Maps.
+              </p>
+            </div>
+
+            <div class="territory-stage territory-stage-map reveal-up">
+              <div class="map-embed-card">
+                <div class="map-embed-head">
+                  <div>
+                    <span class="map-mini-label">Google Maps</span>
+                    <h3>Letak Desa Motabang</h3>
+                  </div>
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=Desa+Motabang,+Lolak,+Bolaang+Mongondow,+Sulawesi+Utara"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-secondary btn-sm"
+                  >
+                    Buka Peta
+                  </a>
                 </div>
 
-                <span class="map-mini-label">Identitas Desa</span>
-                <h3>Desa Motabang</h3>
-                <p>
-                  Desa Motabang berada di Kecamatan Lolak, Kabupaten Bolaang Mongondow, Provinsi Sulawesi Utara. Desa ini termasuk salah satu desa di wilayah Kecamatan Lolak.
-                </p>
+                <div class="map-frame-wrap">
+                  <iframe
+                    title="Peta Google Maps Desa Motabang"
+                    src="https://www.google.com/maps?q=Desa%20Motabang%2C%20Lolak%2C%20Bolaang%20Mongondow%2C%20Sulawesi%20Utara&z=14&output=embed"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen
+                  ></iframe>
+                </div>
+              </div>
+
+              <aside class="map-side-panel">
+                <article class="official-card reveal-up">
+                  <div class="official-badges">
+                    <img
+                      src="assets/logodesa.png"
+                      alt="Logo Desa Motabang"
+                      class="official-badge"
+                    />
+                    <img
+                      src="assets/lambangkab.png"
+                      alt="Lambang Kabupaten Bolaang Mongondow"
+                      class="official-badge"
+                    />
+                  </div>
+
+                  <span class="map-mini-label">Identitas Desa</span>
+                  <h3>Desa Motabang</h3>
+                  <p>
+                    Desa Motabang berada di Kecamatan Lolak, Kabupaten Bolaang
+                    Mongondow, Provinsi Sulawesi Utara. Desa ini termasuk salah
+                    satu desa di wilayah Kecamatan Lolak.
+                  </p>
+                </article>
+
+                <article class="leader-card reveal-up">
+                  <div class="leader-photo-wrap">
+                    <img
+                      src="assets/fotosangadi.png"
+                      alt="Foto Sangadi Desa Motabang"
+                      class="leader-photo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="leader-copy">
+                    <span class="map-mini-label">Pemerintah Desa</span>
+                    <h3>Sangadi Desa Motabang</h3>
+                    <p>
+                      Pemerintah desa melayani kebutuhan administrasi masyarakat
+                      serta mendukung kegiatan pemerintahan, pembangunan, dan
+                      pelayanan publik di tingkat desa.
+                    </p>
+                  </div>
+                </article>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section data-section" id="statistik">
+        <div class="container">
+          <div class="data-head reveal-up">
+            <p class="section-kicker">Data Kependudukan</p>
+            <h2>Data Penduduk Desa Motabang</h2>
+            <p class="section-text">
+              Data kependudukan pada bagian ini ditampilkan untuk memberikan
+              gambaran umum jumlah penduduk desa secara ringkas.
+            </p>
+          </div>
+
+          <div class="data-ribbon reveal-up">
+            <article class="data-hero">
+              <span class="data-label">Total Penduduk</span>
+              <strong class="data-number" id="totalPenduduk">-</strong>
+              <small>Jumlah seluruh warga terdaftar</small>
+              <div class="data-line"><span id="barTotal"></span></div>
+            </article>
+
+            <div class="data-breakdown">
+              <article class="data-row" data-stat="laki">
+                <div>
+                  <span class="data-row-label">Laki-laki</span>
+                  <small>Jumlah penduduk laki-laki</small>
+                </div>
+                <strong class="data-row-number" id="lakiPenduduk">-</strong>
+                <div class="data-line"><span id="barLaki"></span></div>
               </article>
 
-              <article class="leader-card reveal-up">
-                <div class="leader-photo-wrap">
-                  <img
-                    src="assets/fotosangadi.png"
-                    alt="Foto Sangadi Desa Motabang"
-                    class="leader-photo"
-                    loading="lazy"
-                  >
+              <article class="data-row" data-stat="perempuan">
+                <div>
+                  <span class="data-row-label">Perempuan</span>
+                  <small>Jumlah penduduk perempuan</small>
                 </div>
-                <div class="leader-copy">
-                  <span class="map-mini-label">Pemerintah Desa</span>
-                  <h3>Sangadi Desa Motabang</h3>
+                <strong class="data-row-number" id="perempuanPenduduk"
+                  >-</strong
+                >
+                <div class="data-line"><span id="barPerempuan"></span></div>
+              </article>
+
+              <article class="data-row" data-stat="kk">
+                <div>
+                  <span class="data-row-label">Kepala Keluarga</span>
+                  <small>Jumlah keluarga terdata</small>
+                </div>
+                <strong class="data-row-number" id="totalKK">-</strong>
+                <div class="data-line"><span id="barKK"></span></div>
+              </article>
+            </div>
+          </div>
+
+          <p class="stats-status" id="statsStatus" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="section announcement-section" id="pengumuman">
+        <div class="container">
+          <div class="announcement-layout">
+            <div class="section-head reveal-up">
+              <p class="section-kicker">Pengumuman</p>
+              <h2>Pengumuman Desa</h2>
+              <p class="section-text">
+                Informasi penting dari pemerintah desa akan ditampilkan pada
+                bagian ini.
+              </p>
+            </div>
+
+            <div class="announcement-board reveal-up">
+              <article class="announcement-featured">
+                <div class="announcement-meta">
+                  <span class="announcement-tag">Pengumuman</span>
+                  <span class="announcement-pin">Belum tersedia</span>
+                </div>
+                <div class="announcement-body">
+                  <h3>Belum Ada Pengumuman Terbaru</h3>
                   <p>
-                    Pemerintah desa melayani kebutuhan administrasi masyarakat serta mendukung kegiatan pemerintahan, pembangunan, dan pelayanan publik di tingkat desa.
+                    Saat ini belum ada pengumuman terbaru dari Pemerintah Desa
+                    Motabang. Silakan periksa kembali secara berkala atau
+                    hubungi kantor desa untuk informasi yang mendesak.
                   </p>
                 </div>
               </article>
-            </aside>
+
+              <div class="announcement-notes">
+                <article class="note-item">
+                  <span class="note-mark">Info</span>
+                  <p>
+                    Pengumuman penting seperti jadwal musyawarah, bantuan
+                    sosial, dan pemberitahuan layanan akan ditampilkan di sini.
+                  </p>
+                </article>
+                <article class="note-item">
+                  <span class="note-mark">Layanan</span>
+                  <p>
+                    Untuk kebutuhan mendesak, masyarakat dapat menghubungi atau
+                    datang langsung ke kantor desa pada jam pelayanan.
+                  </p>
+                </article>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section data-section" id="statistik">
-      <div class="container">
-        <div class="data-head reveal-up">
-          <p class="section-kicker">Data Kependudukan</p>
-          <h2>Data Penduduk Desa Motabang</h2>
-          <p class="section-text">
-            Data kependudukan pada bagian ini ditampilkan untuk memberikan gambaran umum jumlah penduduk desa secara ringkas.
-          </p>
-        </div>
-
-        <div class="data-ribbon reveal-up">
-          <article class="data-hero">
-            <span class="data-label">Total Penduduk</span>
-            <strong class="data-number" id="totalPenduduk">-</strong>
-            <small>Jumlah seluruh warga terdaftar</small>
-            <div class="data-line"><span id="barTotal"></span></div>
-          </article>
-
-          <div class="data-breakdown">
-            <article class="data-row" data-stat="laki">
-              <div>
-                <span class="data-row-label">Laki-laki</span>
-                <small>Jumlah penduduk laki-laki</small>
-              </div>
-              <strong class="data-row-number" id="lakiPenduduk">-</strong>
-              <div class="data-line"><span id="barLaki"></span></div>
-            </article>
-
-            <article class="data-row" data-stat="perempuan">
-              <div>
-                <span class="data-row-label">Perempuan</span>
-                <small>Jumlah penduduk perempuan</small>
-              </div>
-              <strong class="data-row-number" id="perempuanPenduduk">-</strong>
-              <div class="data-line"><span id="barPerempuan"></span></div>
-            </article>
-
-            <article class="data-row" data-stat="kk">
-              <div>
-                <span class="data-row-label">Kepala Keluarga</span>
-                <small>Jumlah keluarga terdata</small>
-              </div>
-              <strong class="data-row-number" id="totalKK">-</strong>
-              <div class="data-line"><span id="barKK"></span></div>
-            </article>
-          </div>
-        </div>
-
-        <p class="stats-status" id="statsStatus" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <section class="section announcement-section" id="pengumuman">
-      <div class="container">
-        <div class="announcement-layout">
+      <section class="section service-section" id="layanan">
+        <div class="container">
           <div class="section-head reveal-up">
-            <p class="section-kicker">Pengumuman</p>
-            <h2>Pengumuman Desa</h2>
+            <p class="section-kicker">Layanan Administrasi</p>
+            <h2>Pelayanan Administrasi Desa</h2>
             <p class="section-text">
-              Informasi penting dari pemerintah desa akan ditampilkan pada bagian ini.
+              Berikut beberapa layanan administrasi yang dapat diurus melalui
+              pemerintah Desa Motabang.
             </p>
           </div>
 
-          <div class="announcement-board reveal-up">
-            <article class="announcement-featured">
-              <div class="announcement-meta">
-                <span class="announcement-tag">Pengumuman</span>
-                <span class="announcement-pin">Belum tersedia</span>
-              </div>
-              <div class="announcement-body">
-                <h3>Belum Ada Pengumuman Terbaru</h3>
-                <p>
-                  Saat ini belum ada pengumuman terbaru dari Pemerintah Desa Motabang. Silakan periksa kembali secara berkala atau hubungi kantor desa untuk informasi yang mendesak.
-                </p>
+          <div class="service-toolbar reveal-up">
+            <div class="service-search">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                type="text"
+                id="serviceSearch"
+                placeholder="Cari layanan, contoh: domisili, usaha, kelahiran..."
+                aria-label="Cari layanan administrasi"
+              />
+            </div>
+            <span class="service-count" id="serviceCount" aria-live="polite"
+              >6 layanan tersedia</span
+            >
+          </div>
+
+          <div class="service-list reveal-up" id="serviceGrid">
+            <article
+              class="service-item"
+              data-keywords="domisili tempat tinggal"
+            >
+              <button
+                type="button"
+                class="service-card-trigger"
+                aria-expanded="false"
+              >
+                <span class="service-order">01</span>
+                <div class="service-main">
+                  <h3>Surat Keterangan Domisili</h3>
+                  <p>
+                    Pengurusan surat keterangan tempat tinggal untuk keperluan
+                    administrasi warga.
+                  </p>
+                </div>
+                <span class="service-toggle" aria-hidden="true">+</span>
+              </button>
+              <div class="service-extra">
+                <div>
+                  <span class="service-extra-label">Syarat umum</span>
+                  <ul>
+                    <li>KTP dan Kartu Keluarga</li>
+                    <li>Pengantar dari RT/RW setempat</li>
+                  </ul>
+                </div>
               </div>
             </article>
 
-            <div class="announcement-notes">
-              <article class="note-item">
-                <span class="note-mark">Info</span>
-                <p>Pengumuman penting seperti jadwal musyawarah, bantuan sosial, dan pemberitahuan layanan akan ditampilkan di sini.</p>
-              </article>
-              <article class="note-item">
-                <span class="note-mark">Layanan</span>
-                <p>Untuk kebutuhan mendesak, masyarakat dapat menghubungi atau datang langsung ke kantor desa pada jam pelayanan.</p>
-              </article>
-            </div>
+            <article class="service-item" data-keywords="usaha legalisasi umkm">
+              <button
+                type="button"
+                class="service-card-trigger"
+                aria-expanded="false"
+              >
+                <span class="service-order">02</span>
+                <div class="service-main">
+                  <h3>Surat Keterangan Usaha</h3>
+                  <p>
+                    Legalisasi usaha masyarakat desa untuk kebutuhan
+                    administrasi dan usaha.
+                  </p>
+                </div>
+                <span class="service-toggle" aria-hidden="true">+</span>
+              </button>
+              <div class="service-extra">
+                <div>
+                  <span class="service-extra-label">Syarat umum</span>
+                  <ul>
+                    <li>KTP pemilik usaha</li>
+                    <li>Keterangan lokasi usaha</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="service-item" data-keywords="kematian meninggal">
+              <button
+                type="button"
+                class="service-card-trigger"
+                aria-expanded="false"
+              >
+                <span class="service-order">03</span>
+                <div class="service-main">
+                  <h3>Surat Keterangan Kematian</h3>
+                  <p>
+                    Administrasi data kematian penduduk dan pengurusan dokumen
+                    pendukung.
+                  </p>
+                </div>
+                <span class="service-toggle" aria-hidden="true">+</span>
+              </button>
+              <div class="service-extra">
+                <div>
+                  <span class="service-extra-label">Syarat umum</span>
+                  <ul>
+                    <li>KTP dan KK almarhum/almarhumah</li>
+                    <li>Keterangan dari pihak keluarga</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="service-item" data-keywords="pengantar lanjutan">
+              <button
+                type="button"
+                class="service-card-trigger"
+                aria-expanded="false"
+              >
+                <span class="service-order">04</span>
+                <div class="service-main">
+                  <h3>Surat Pengantar</h3>
+                  <p>
+                    Surat pengantar untuk berbagai kebutuhan administrasi
+                    lanjutan warga.
+                  </p>
+                </div>
+                <span class="service-toggle" aria-hidden="true">+</span>
+              </button>
+              <div class="service-extra">
+                <div>
+                  <span class="service-extra-label">Syarat umum</span>
+                  <ul>
+                    <li>KTP dan Kartu Keluarga</li>
+                    <li>Keterangan tujuan pengurusan</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="service-item" data-keywords="kelahiran bayi lahir">
+              <button
+                type="button"
+                class="service-card-trigger"
+                aria-expanded="false"
+              >
+                <span class="service-order">05</span>
+                <div class="service-main">
+                  <h3>Surat Keterangan Kelahiran</h3>
+                  <p>
+                    Layanan administrasi kelahiran bayi sebagai dasar pengurusan
+                    dokumen keluarga.
+                  </p>
+                </div>
+                <span class="service-toggle" aria-hidden="true">+</span>
+              </button>
+              <div class="service-extra">
+                <div>
+                  <span class="service-extra-label">Syarat umum</span>
+                  <ul>
+                    <li>Keterangan kelahiran dari bidan/RS</li>
+                    <li>Kartu Keluarga orang tua</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article
+              class="service-item"
+              data-keywords="tidak mampu bantuan sosial"
+            >
+              <button
+                type="button"
+                class="service-card-trigger"
+                aria-expanded="false"
+              >
+                <span class="service-order">06</span>
+                <div class="service-main">
+                  <h3>Surat Keterangan Tidak Mampu</h3>
+                  <p>
+                    Surat untuk kebutuhan bantuan sosial, pendidikan, dan
+                    keperluan lainnya.
+                  </p>
+                </div>
+                <span class="service-toggle" aria-hidden="true">+</span>
+              </button>
+              <div class="service-extra">
+                <div>
+                  <span class="service-extra-label">Syarat umum</span>
+                  <ul>
+                    <li>KTP dan Kartu Keluarga</li>
+                    <li>Keterangan dari RT/RW setempat</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="section service-section" id="layanan">
-      <div class="container">
-        <div class="section-head reveal-up">
-          <p class="section-kicker">Layanan Administrasi</p>
-          <h2>Pelayanan Administrasi Desa</h2>
-          <p class="section-text">
-            Berikut beberapa layanan administrasi yang dapat diurus melalui pemerintah Desa Motabang.
+          <p class="service-empty" id="serviceEmpty" hidden>
+            Tidak ada layanan yang cocok dengan pencarian Anda.
           </p>
-        </div>
 
-        <div class="service-toolbar reveal-up">
-          <div class="service-search">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.3-4.3"></path>
-            </svg>
-            <input type="text" id="serviceSearch" placeholder="Cari layanan, contoh: domisili, usaha, kelahiran..." aria-label="Cari layanan administrasi">
-          </div>
-          <span class="service-count" id="serviceCount" aria-live="polite">6 layanan tersedia</span>
-        </div>
-
-        <div class="service-list reveal-up" id="serviceGrid">
-          <article class="service-item" data-keywords="domisili tempat tinggal">
-            <button type="button" class="service-card-trigger" aria-expanded="false">
-              <span class="service-order">01</span>
-              <div class="service-main">
-                <h3>Surat Keterangan Domisili</h3>
-                <p>Pengurusan surat keterangan tempat tinggal untuk keperluan administrasi warga.</p>
-              </div>
-              <span class="service-toggle" aria-hidden="true">+</span>
-            </button>
-            <div class="service-extra">
-              <div>
-                <span class="service-extra-label">Syarat umum</span>
-                <ul>
-                  <li>KTP dan Kartu Keluarga</li>
-                  <li>Pengantar dari RT/RW setempat</li>
-                </ul>
-              </div>
-            </div>
-          </article>
-
-          <article class="service-item" data-keywords="usaha legalisasi umkm">
-            <button type="button" class="service-card-trigger" aria-expanded="false">
-              <span class="service-order">02</span>
-              <div class="service-main">
-                <h3>Surat Keterangan Usaha</h3>
-                <p>Legalisasi usaha masyarakat desa untuk kebutuhan administrasi dan usaha.</p>
-              </div>
-              <span class="service-toggle" aria-hidden="true">+</span>
-            </button>
-            <div class="service-extra">
-              <div>
-                <span class="service-extra-label">Syarat umum</span>
-                <ul>
-                  <li>KTP pemilik usaha</li>
-                  <li>Keterangan lokasi usaha</li>
-                </ul>
-              </div>
-            </div>
-          </article>
-
-          <article class="service-item" data-keywords="kematian meninggal">
-            <button type="button" class="service-card-trigger" aria-expanded="false">
-              <span class="service-order">03</span>
-              <div class="service-main">
-                <h3>Surat Keterangan Kematian</h3>
-                <p>Administrasi data kematian penduduk dan pengurusan dokumen pendukung.</p>
-              </div>
-              <span class="service-toggle" aria-hidden="true">+</span>
-            </button>
-            <div class="service-extra">
-              <div>
-                <span class="service-extra-label">Syarat umum</span>
-                <ul>
-                  <li>KTP dan KK almarhum/almarhumah</li>
-                  <li>Keterangan dari pihak keluarga</li>
-                </ul>
-              </div>
-            </div>
-          </article>
-
-          <article class="service-item" data-keywords="pengantar lanjutan">
-            <button type="button" class="service-card-trigger" aria-expanded="false">
-              <span class="service-order">04</span>
-              <div class="service-main">
-                <h3>Surat Pengantar</h3>
-                <p>Surat pengantar untuk berbagai kebutuhan administrasi lanjutan warga.</p>
-              </div>
-              <span class="service-toggle" aria-hidden="true">+</span>
-            </button>
-            <div class="service-extra">
-              <div>
-                <span class="service-extra-label">Syarat umum</span>
-                <ul>
-                  <li>KTP dan Kartu Keluarga</li>
-                  <li>Keterangan tujuan pengurusan</li>
-                </ul>
-              </div>
-            </div>
-          </article>
-
-          <article class="service-item" data-keywords="kelahiran bayi lahir">
-            <button type="button" class="service-card-trigger" aria-expanded="false">
-              <span class="service-order">05</span>
-              <div class="service-main">
-                <h3>Surat Keterangan Kelahiran</h3>
-                <p>Layanan administrasi kelahiran bayi sebagai dasar pengurusan dokumen keluarga.</p>
-              </div>
-              <span class="service-toggle" aria-hidden="true">+</span>
-            </button>
-            <div class="service-extra">
-              <div>
-                <span class="service-extra-label">Syarat umum</span>
-                <ul>
-                  <li>Keterangan kelahiran dari bidan/RS</li>
-                  <li>Kartu Keluarga orang tua</li>
-                </ul>
-              </div>
-            </div>
-          </article>
-
-          <article class="service-item" data-keywords="tidak mampu bantuan sosial">
-            <button type="button" class="service-card-trigger" aria-expanded="false">
-              <span class="service-order">06</span>
-              <div class="service-main">
-                <h3>Surat Keterangan Tidak Mampu</h3>
-                <p>Surat untuk kebutuhan bantuan sosial, pendidikan, dan keperluan lainnya.</p>
-              </div>
-              <span class="service-toggle" aria-hidden="true">+</span>
-            </button>
-            <div class="service-extra">
-              <div>
-                <span class="service-extra-label">Syarat umum</span>
-                <ul>
-                  <li>KTP dan Kartu Keluarga</li>
-                  <li>Keterangan dari RT/RW setempat</li>
-                </ul>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <p class="service-empty" id="serviceEmpty" hidden>Tidak ada layanan yang cocok dengan pencarian Anda.</p>
-
-        <div class="service-footnote reveal-up">
-          <h3>Informasi Pelayanan</h3>
-          <p>
-            Masyarakat dapat datang langsung ke kantor desa dengan membawa persyaratan yang diperlukan. Untuk informasi lebih lanjut, silakan hubungi pemerintah desa pada jam pelayanan.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section contact-section" id="kontak">
-      <div class="container">
-        <div class="section-head reveal-up">
-          <p class="section-kicker">Kontak & Lokasi</p>
-          <h2>Kontak Pelayanan Desa</h2>
-          <p class="section-text">
-            Hubungi kantor Desa Motabang untuk keperluan informasi, pelayanan administrasi, dan kebutuhan masyarakat lainnya.
-          </p>
-        </div>
-
-        <div class="contact-layout reveal-up">
-          <article class="contact-panel contact-panel-address">
-            <span class="contact-panel-label">Alamat Kantor</span>
-            <h3>Kantor Desa Motabang</h3>
+          <div class="service-footnote reveal-up">
+            <h3>Informasi Pelayanan</h3>
             <p>
-              Desa Motabang<br>
-              Kecamatan Lolak<br>
-              Kabupaten Bolaang Mongondow<br>
-              Provinsi Sulawesi Utara
+              Masyarakat dapat datang langsung ke kantor desa dengan membawa
+              persyaratan yang diperlukan. Untuk informasi lebih lanjut, silakan
+              hubungi pemerintah desa pada jam pelayanan.
             </p>
-          </article>
+          </div>
+        </div>
+      </section>
 
-          <article class="contact-panel contact-panel-schedule">
-            <span class="contact-panel-label">Jam Pelayanan</span>
-            <h3>Jam Pelayanan Kantor</h3>
-            <div class="open-status" id="openStatus">
-              <span class="open-status-dot" id="openStatusDot"></span>
-              <span id="openStatusText">Memeriksa jam layanan...</span>
-            </div>
-            <div class="schedule-list">
-              <div class="schedule-item" data-day="1"><span>Senin - Jumat</span><strong>08.00 - 16.00</strong></div>
-              <div class="schedule-item" data-day="6"><span>Sabtu</span><strong>08.00 - 12.00</strong></div>
-              <div class="schedule-item" data-day="0"><span>Minggu</span><strong>Tutup</strong></div>
-            </div>
-          </article>
+      <section class="section contact-section" id="kontak">
+        <div class="container">
+          <div class="section-head reveal-up">
+            <p class="section-kicker">Kontak & Lokasi</p>
+            <h2>Kontak Pelayanan Desa</h2>
+            <p class="section-text">
+              Hubungi kantor Desa Motabang untuk keperluan informasi, pelayanan
+              administrasi, dan kebutuhan masyarakat lainnya.
+            </p>
+          </div>
 
-          <article class="contact-panel contact-panel-action">
-            <span class="contact-panel-label">Kontak</span>
-            <h3>Hubungi Kami</h3>
-            <div class="contact-list">
-              <div class="contact-item"><span>Email</span><strong>desamotabang@gmail.com</strong></div>
-              <div class="contact-item"><span>Telepon</span><strong>0851-6159-0920</strong></div>
-              <div class="contact-item"><span>Layanan</span><strong>Kantor Desa</strong></div>
-            </div>
-            <div class="contact-quick-actions">
-              <a href="tel:085161590920" class="btn btn-secondary btn-sm">Telepon Sekarang</a>
-              <button type="button" class="btn btn-secondary btn-sm" id="copyPhoneBtn" data-phone="0851-6159-0920">Salin Nomor</button>
-            </div>
-          </article>
+          <div class="contact-layout reveal-up">
+            <article class="contact-panel contact-panel-address">
+              <span class="contact-panel-label">Alamat Kantor</span>
+              <h3>Kantor Desa Motabang</h3>
+              <p>
+                Desa Motabang<br />
+                Kecamatan Lolak<br />
+                Kabupaten Bolaang Mongondow<br />
+                Provinsi Sulawesi Utara
+              </p>
+            </article>
+
+            <article class="contact-panel contact-panel-schedule">
+              <span class="contact-panel-label">Jam Pelayanan</span>
+              <h3>Jam Pelayanan Kantor</h3>
+              <div class="open-status" id="openStatus">
+                <span class="open-status-dot" id="openStatusDot"></span>
+                <span id="openStatusText">Memeriksa jam layanan...</span>
+              </div>
+              <div class="schedule-list">
+                <div class="schedule-item" data-day="1">
+                  <span>Senin - Jumat</span><strong>08.00 - 16.00</strong>
+                </div>
+                <div class="schedule-item" data-day="6">
+                  <span>Sabtu</span><strong>08.00 - 12.00</strong>
+                </div>
+                <div class="schedule-item" data-day="0">
+                  <span>Minggu</span><strong>Tutup</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="contact-panel contact-panel-action">
+              <span class="contact-panel-label">Kontak</span>
+              <h3>Hubungi Kami</h3>
+              <div class="contact-list">
+                <div class="contact-item">
+                  <span>Email</span><strong>desamotabang@gmail.com</strong>
+                </div>
+                <div class="contact-item">
+                  <span>Telepon</span><strong>0851-6159-0920</strong>
+                </div>
+                <div class="contact-item">
+                  <span>Layanan</span><strong>Kantor Desa</strong>
+                </div>
+              </div>
+              <div class="contact-quick-actions">
+                <a href="tel:085161590920" class="btn btn-secondary btn-sm"
+                  >Telepon Sekarang</a
+                >
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  id="copyPhoneBtn"
+                  data-phone="0851-6159-0920"
+                >
+                  Salin Nomor
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="assets/logodesa.png" alt="Logo Desa Motabang" />
+          <div>
+            <h3>Desa Motabang</h3>
+            <p>Kecamatan Lolak, Kabupaten Bolaang Mongondow, Sulawesi Utara.</p>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="#beranda">Beranda</a>
+          <a href="#profil">Profil</a>
+          <a href="#peta">Lokasi</a>
+          <a href="#statistik">Statistik</a>
+          <a href="#layanan">Layanan</a>
+          <a href="#kontak">Kontak</a>
         </div>
       </div>
-    </section>
-  </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="assets/logodesa.png" alt="Logo Desa Motabang">
-        <div>
-          <h3>Desa Motabang</h3>
-          <p>Kecamatan Lolak, Kabupaten Bolaang Mongondow, Sulawesi Utara.</p>
-        </div>
+      <div class="container footer-bottom">
+        <p>
+          &copy; <span id="year"></span> Desa Motabang. Seluruh hak cipta
+          dilindungi.
+        </p>
       </div>
+    </footer>
 
-      <div class="footer-links">
-        <a href="#beranda">Beranda</a>
-        <a href="#profil">Profil</a>
-        <a href="#peta">Lokasi</a>
-        <a href="#statistik">Statistik</a>
-        <a href="#layanan">Layanan</a>
-        <a href="#kontak">Kontak</a>
-      </div>
-    </div>
+    <button id="backToTop" class="back-to-top" aria-label="Kembali ke atas">
+      <svg class="svgIcon" viewBox="0 0 384 512">
+        <path
+          d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2L329.4 246.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"
+        ></path>
+      </svg>
+    </button>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <div class="container footer-bottom">
-      <p>&copy; <span id="year"></span> Desa Motabang. Seluruh hak cipta dilindungi.</p>
-    </div>
-  </footer>
-
-  <button id="backToTop" class="back-to-top" aria-label="Kembali ke atas">↑</button>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="js/index.js"></script>
-</body>
+    <script src="js/index.js"></script>
+  </body>
 </html>

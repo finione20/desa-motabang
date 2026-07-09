@@ -56,7 +56,8 @@ function initTheme() {
   if (!toggle) return;
 
   toggle.addEventListener("click", function () {
-    const current = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    const current =
+      root.getAttribute("data-theme") === "dark" ? "dark" : "light";
     const next = current === "dark" ? "light" : "dark";
     applyTheme(next);
     try {
@@ -83,8 +84,15 @@ function initClock() {
 
   function tick() {
     const now = new Date();
-    timeEl.textContent = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    dateEl.textContent = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    timeEl.textContent = now.toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    dateEl.textContent = now.toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   }
 
   tick();
@@ -115,11 +123,15 @@ function moveNavIndicator(el) {
 }
 
 function showPage(id, el) {
-  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+  document
+    .querySelectorAll(".page")
+    .forEach((page) => page.classList.remove("active"));
   const targetPage = document.getElementById(id);
   if (targetPage) targetPage.classList.add("active");
 
-  document.querySelectorAll(".nav-item[data-page]").forEach(item => item.classList.remove("active"));
+  document
+    .querySelectorAll(".nav-item[data-page]")
+    .forEach((item) => item.classList.remove("active"));
   if (el && el.classList.contains("nav-item")) {
     el.classList.add("active");
     moveNavIndicator(el);
@@ -142,11 +154,11 @@ function loadDashboardStats(manual) {
   if (manual) showToast("Memuat ulang ringkasan dashboard…", "info");
 
   fetch(`${API_URL}/penduduk/stats`)
-    .then(res => {
+    .then((res) => {
       if (!res.ok) throw new Error("Network response was not ok");
       return res.json();
     })
-    .then(data => {
+    .then((data) => {
       const total = Number(data.total || 0);
       const laki = Number(data.laki || 0);
       const perempuan = Number(data.perempuan || 0);
@@ -159,12 +171,17 @@ function loadDashboardStats(manual) {
 
       fillRing("ringTotal", total > 0);
       setText("pctLaki", `${total ? Math.round((laki / total) * 100) : 0}%`);
-      setText("pctPerempuan", `${total ? Math.round((perempuan / total) * 100) : 0}%`);
+      setText(
+        "pctPerempuan",
+        `${total ? Math.round((perempuan / total) * 100) : 0}%`,
+      );
       setText("navPendudukCount", total.toLocaleString("id-ID"));
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Error loading stats:", error);
-      ["totalPenduduk", "totalLaki", "totalPerempuan", "totalKeluarga"].forEach(id => setText(id, "-"));
+      ["totalPenduduk", "totalLaki", "totalPerempuan", "totalKeluarga"].forEach(
+        (id) => setText(id, "-"),
+      );
       showToast("Gagal memuat ringkasan dashboard.", "error");
     });
 
@@ -182,7 +199,9 @@ function fillRing(id, hasValue) {
 
 function setText(id, value) {
   const el = document.getElementById(id);
-  if (el) el.textContent = typeof value === "number" ? value.toLocaleString("id-ID") : value;
+  if (el)
+    el.textContent =
+      typeof value === "number" ? value.toLocaleString("id-ID") : value;
 }
 
 function animateCounter(id, end) {
@@ -215,14 +234,17 @@ function prefersReducedMotion() {
 
 function loadDetailedStats() {
   fetch(`${API_URL}/penduduk/stats/detail`)
-    .then(res => {
+    .then((res) => {
       if (!res.ok) throw new Error("Gagal memuat statistik lengkap");
       return res.json();
     })
-    .then(data => {
+    .then((data) => {
       renderUsiaSummary(data.usia);
       renderDusunTable(data.perDusun);
-      setText("totalDusun", Array.isArray(data.perDusun) ? data.perDusun.length : 0);
+      setText(
+        "totalDusun",
+        Array.isArray(data.perDusun) ? data.perDusun.length : 0,
+      );
 
       renderChartDusun(data.perDusun);
       renderChartUsia(data.usia);
@@ -231,7 +253,7 @@ function loadDetailedStats() {
       renderChartGeneric("chartAgama", data.agama, "doughnut");
       renderChartGeneric("chartStatus", data.statusPerkawinan, "doughnut");
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Detailed stats error:", error);
       setText("dusunTableSubtitle", "Gagal memuat rincian dusun");
       showToast("Gagal memuat statistik lengkap dashboard.", "error");
@@ -272,7 +294,7 @@ function renderDusunTable(rows) {
       <td>${Number(row.laki || 0).toLocaleString("id-ID")}</td>
       <td>${Number(row.perempuan || 0).toLocaleString("id-ID")}</td>
     </tr>
-  `
+  `,
     )
     .join("");
 
@@ -293,8 +315,18 @@ function getThemeColors() {
 
 function chartPalette(count) {
   const base = [
-    "#2f6b45", "#c9882b", "#2f5fa8", "#a66b08", "#b42318", "#027a48",
-    "#6a4fb6", "#1f7a8c", "#a83279", "#5b8c5a", "#8c6a3f", "#3f6b8c"
+    "#2f6b45",
+    "#c9882b",
+    "#2f5fa8",
+    "#a66b08",
+    "#b42318",
+    "#027a48",
+    "#6a4fb6",
+    "#1f7a8c",
+    "#a83279",
+    "#5b8c5a",
+    "#8c6a3f",
+    "#3f6b8c",
   ];
   const out = [];
   for (let i = 0; i < count; i++) out.push(base[i % base.length]);
@@ -313,7 +345,9 @@ function baseChartOptions(colors, opts = {}) {
     responsive: true,
     maintainAspectRatio: false,
     indexAxis: opts.indexAxisY ? "y" : "x",
-    animation: prefersReducedMotion() ? false : { duration: 750, easing: "easeOutCubic" },
+    animation: prefersReducedMotion()
+      ? false
+      : { duration: 750, easing: "easeOutCubic" },
     plugins: {
       legend: {
         display: opts.legend !== false,
@@ -322,8 +356,8 @@ function baseChartOptions(colors, opts = {}) {
           color: colors.muted,
           font: { family: "Plus Jakarta Sans", size: 11 },
           boxWidth: 12,
-          padding: 14
-        }
+          padding: 14,
+        },
       },
       tooltip: {
         backgroundColor: colors.text,
@@ -331,22 +365,22 @@ function baseChartOptions(colors, opts = {}) {
         bodyColor: "#ffffff",
         padding: 10,
         cornerRadius: 10,
-        displayColors: true
-      }
+        displayColors: true,
+      },
     },
     scales: opts.noScales
       ? {}
       : {
           x: {
             grid: { color: colors.line, display: !opts.indexAxisY },
-            ticks: { color: colors.muted, font: { size: 11 } }
+            ticks: { color: colors.muted, font: { size: 11 } },
           },
           y: {
             grid: { color: colors.line, display: opts.indexAxisY !== true },
             ticks: { color: colors.muted, font: { size: 11 } },
-            beginAtZero: true
-          }
-        }
+            beginAtZero: true,
+          },
+        },
   };
 }
 
@@ -357,9 +391,9 @@ function renderChartDusun(rows) {
 
   const colors = getThemeColors();
   const data = Array.isArray(rows) ? rows : [];
-  const labels = data.map(r => r.dusun);
-  const penduduk = data.map(r => Number(r.jumlah_penduduk || 0));
-  const kk = data.map(r => Number(r.jumlah_kk || 0));
+  const labels = data.map((r) => r.dusun);
+  const penduduk = data.map((r) => Number(r.jumlah_penduduk || 0));
+  const kk = data.map((r) => Number(r.jumlah_kk || 0));
 
   if (labels.length === 0) return;
 
@@ -368,11 +402,23 @@ function renderChartDusun(rows) {
     data: {
       labels,
       datasets: [
-        { label: "Penduduk", data: penduduk, backgroundColor: colors.primary, borderRadius: 8, maxBarThickness: 30 },
-        { label: "Kepala Keluarga", data: kk, backgroundColor: colors.accent, borderRadius: 8, maxBarThickness: 30 }
-      ]
+        {
+          label: "Penduduk",
+          data: penduduk,
+          backgroundColor: colors.primary,
+          borderRadius: 8,
+          maxBarThickness: 30,
+        },
+        {
+          label: "Kepala Keluarga",
+          data: kk,
+          backgroundColor: colors.accent,
+          borderRadius: 8,
+          maxBarThickness: 30,
+        },
+      ],
     },
-    options: baseChartOptions(colors, { legend: true })
+    options: baseChartOptions(colors, { legend: true }),
   });
 }
 
@@ -390,7 +436,7 @@ function renderChartUsia(usia) {
     "Dewasa Muda (18-25)",
     "Dewasa (26-45)",
     "Paruh Baya (46-60)",
-    "Lansia (60+)"
+    "Lansia (60+)",
   ];
   const values = [
     kategori.balita,
@@ -399,8 +445,8 @@ function renderChartUsia(usia) {
     kategori.dewasaMuda,
     kategori.dewasa,
     kategori.paruhBaya,
-    kategori.lansia
-  ].map(v => Number(v || 0));
+    kategori.lansia,
+  ].map((v) => Number(v || 0));
 
   chartInstances.chartUsia = new Chart(canvas.getContext("2d"), {
     type: "bar",
@@ -412,11 +458,11 @@ function renderChartUsia(usia) {
           data: values,
           backgroundColor: chartPalette(labels.length),
           borderRadius: 8,
-          maxBarThickness: 26
-        }
-      ]
+          maxBarThickness: 26,
+        },
+      ],
     },
-    options: baseChartOptions(colors, { legend: false, indexAxisY: true })
+    options: baseChartOptions(colors, { legend: false, indexAxisY: true }),
   });
 }
 
@@ -427,8 +473,8 @@ function renderChartGeneric(canvasId, rows, type) {
 
   const colors = getThemeColors();
   const data = Array.isArray(rows) ? rows : [];
-  const labels = data.map(r => r.label);
-  const values = data.map(r => Number(r.jumlah || 0));
+  const labels = data.map((r) => r.label);
+  const values = data.map((r) => Number(r.jumlah || 0));
 
   if (labels.length === 0) return;
 
@@ -444,15 +490,15 @@ function renderChartGeneric(canvasId, rows, type) {
           borderRadius: type === "bar" ? 8 : 0,
           borderWidth: type === "doughnut" ? 2 : 0,
           borderColor: colors.surface,
-          maxBarThickness: 26
-        }
-      ]
+          maxBarThickness: 26,
+        },
+      ],
     },
     options: baseChartOptions(colors, {
       legend: type === "doughnut",
       indexAxisY: type === "bar",
-      noScales: type === "doughnut"
-    })
+      noScales: type === "doughnut",
+    }),
   });
 }
 
@@ -461,22 +507,23 @@ function initDropzone() {
   const input = document.getElementById("fileExcel");
   if (!zone || !input) return;
 
-  ["dragenter", "dragover"].forEach(evt => {
-    zone.addEventListener(evt, e => {
+  ["dragenter", "dragover"].forEach((evt) => {
+    zone.addEventListener(evt, (e) => {
       e.preventDefault();
       zone.classList.add("drag-over");
     });
   });
 
-  ["dragleave", "drop"].forEach(evt => {
-    zone.addEventListener(evt, e => {
+  ["dragleave", "drop"].forEach((evt) => {
+    zone.addEventListener(evt, (e) => {
       e.preventDefault();
       zone.classList.remove("drag-over");
     });
   });
 
-  zone.addEventListener("drop", e => {
-    const file = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files[0] : null;
+  zone.addEventListener("drop", (e) => {
+    const file =
+      e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files[0] : null;
     if (file) {
       input.files = e.dataTransfer.files;
       handleFileChosen();
@@ -514,7 +561,7 @@ function importExcel() {
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet);
 
-      importedData = rows.map(r => ({
+      importedData = rows.map((r) => ({
         rw: r.RW || "",
         rt: r.RT || "",
         dusun: r.Dusun || "",
@@ -533,7 +580,7 @@ function importExcel() {
         kewarganegaraan: r.Kewarganegaraan || "WNI",
         etnis: r["Etnis / Suku"] || r.Etnis || "",
         pendidikan: r.Pendidikan || "",
-        pekerjaan: r.Pekerjaan || ""
+        pekerjaan: r.Pekerjaan || "",
       }));
 
       renderPreviewTable(importedData);
@@ -544,10 +591,16 @@ function importExcel() {
         badge.textContent = `${importedData.length} baris siap disimpan`;
       }
 
-      showToast(`Preview berhasil dimuat (${importedData.length} baris).`, "success");
+      showToast(
+        `Preview berhasil dimuat (${importedData.length} baris).`,
+        "success",
+      );
     } catch (error) {
       console.error(error);
-      showToast("Gagal membaca berkas Excel. Pastikan format file benar.", "error");
+      showToast(
+        "Gagal membaca berkas Excel. Pastikan format file benar.",
+        "error",
+      );
     }
   };
 
@@ -588,7 +641,10 @@ function renderPreviewTable(data) {
 
   tbody.appendChild(fragment);
   setPaginationInfo(1, 1);
-  setText("tableSubtitle", `Menampilkan ${data.length} baris pratinjau (belum disimpan)`);
+  setText(
+    "tableSubtitle",
+    `Menampilkan ${data.length} baris pratinjau (belum disimpan)`,
+  );
 }
 
 function saveToDatabase() {
@@ -605,10 +661,10 @@ function saveToDatabase() {
       fetch(`${API_URL}/penduduk/import`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: importedData })
+        body: JSON.stringify({ data: importedData }),
       })
-        .then(res => res.json())
-        .then(result => {
+        .then((res) => res.json())
+        .then((result) => {
           if (result.success) {
             showToast("Data berhasil disimpan ke database.", "success");
             importedData = [];
@@ -622,11 +678,11 @@ function saveToDatabase() {
             showToast(result.message || "Gagal menyimpan data.", "error");
           }
         })
-        .catch(error => {
+        .catch((error) => {
           console.error("Save error:", error);
           showToast("Terjadi kesalahan saat menyimpan data.", "error");
         });
-    }
+    },
   });
 }
 
@@ -656,26 +712,30 @@ function loadPenduduk(page = 1) {
     limit: LIMIT,
     search: currentSearch,
     dusun: currentDusun,
-    jk: currentJK
+    jk: currentJK,
   });
 
   fetch(`${API_URL}/penduduk?${params.toString()}`)
-    .then(res => {
+    .then((res) => {
       if (!res.ok) throw new Error("Gagal memuat data");
       return res.json();
     })
-    .then(result => {
+    .then((result) => {
       renderPendudukTable(result.data || []);
       totalPage = result.totalPage || 1;
       totalData = result.totalData || 0;
       setPaginationInfo(currentPage, totalPage);
       updatePaginationButtons();
 
-      const filterNote = currentSearch || currentDusun || currentJK ? " (terfilter)" : "";
-      setText("tableSubtitle", `${totalData.toLocaleString("id-ID")} data ditemukan${filterNote}`);
+      const filterNote =
+        currentSearch || currentDusun || currentJK ? " (terfilter)" : "";
+      setText(
+        "tableSubtitle",
+        `${totalData.toLocaleString("id-ID")} data ditemukan${filterNote}`,
+      );
       toggleFilterResetButton();
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Load penduduk error:", error);
       if (tbody) {
         tbody.innerHTML = `<tr><td colspan="11">${emptyState("Gagal memuat data. Coba refresh kembali.")}</td></tr>`;
@@ -808,14 +868,14 @@ function updatePaginationButtons() {
 
 function populateDusunFilter() {
   fetch(`${API_URL}/penduduk/dusun/list`)
-    .then(res => res.json())
-    .then(data => {
+    .then((res) => res.json())
+    .then((data) => {
       const select = document.getElementById("filterDusun");
       if (!select || !Array.isArray(data)) return;
 
       const currentValue = select.value;
       select.innerHTML = `<option value="">Semua Dusun</option>`;
-      data.forEach(item => {
+      data.forEach((item) => {
         const option = document.createElement("option");
         option.value = item;
         option.textContent = item;
@@ -823,7 +883,7 @@ function populateDusunFilter() {
       });
       select.value = currentValue;
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Load dusun error:", error);
     });
 }
@@ -842,8 +902,8 @@ function openAddModal() {
 
 function editPenduduk(id) {
   fetch(`${API_URL}/penduduk/${id}`)
-    .then(res => res.json())
-    .then(data => {
+    .then((res) => res.json())
+    .then((data) => {
       document.getElementById("modalTitle").textContent = "Edit Data Penduduk";
       document.getElementById("editId").value = data.id || "";
       document.getElementById("dusun").value = data.dusun || "";
@@ -854,13 +914,16 @@ function editPenduduk(id) {
       document.getElementById("nama").value = data.nama || "";
       document.getElementById("jenis_kelamin").value = data.jenis_kelamin || "";
       document.getElementById("tempat_lahir").value = data.tempat_lahir || "";
-      document.getElementById("tanggal_lahir").value = normalizeDateInput(data.tanggal_lahir);
+      document.getElementById("tanggal_lahir").value = normalizeDateInput(
+        data.tanggal_lahir,
+      );
       document.getElementById("usia").value = data.usia || "";
       document.getElementById("hubungan").value = data.hubungan || "";
       document.getElementById("status").value = data.status || "";
       document.getElementById("agama").value = data.agama || "";
       document.getElementById("gol_darah").value = data.gol_darah || "";
-      document.getElementById("kewarganegaraan").value = data.kewarganegaraan || "";
+      document.getElementById("kewarganegaraan").value =
+        data.kewarganegaraan || "";
       document.getElementById("etnis").value = data.etnis || "";
       document.getElementById("pendidikan").value = data.pendidikan || "";
       document.getElementById("pekerjaan").value = data.pekerjaan || "";
@@ -869,7 +932,7 @@ function editPenduduk(id) {
 
       openModal("modalForm");
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Edit error:", error);
       showToast("Gagal memuat data penduduk.", "error");
     });
@@ -944,7 +1007,7 @@ function savePenduduk() {
     etnis: document.getElementById("etnis").value,
     pendidikan: document.getElementById("pendidikan").value,
     pekerjaan: document.getElementById("pekerjaan").value,
-    alamat: document.getElementById("alamat").value
+    alamat: document.getElementById("alamat").value,
   };
 
   const method = id ? "PUT" : "POST";
@@ -953,12 +1016,15 @@ function savePenduduk() {
   fetch(url, {
     method,
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   })
-    .then(res => res.json())
-    .then(result => {
+    .then((res) => res.json())
+    .then((result) => {
       if (result.success) {
-        showToast(id ? "Data berhasil diperbarui." : "Data baru berhasil disimpan.", "success");
+        showToast(
+          id ? "Data berhasil diperbarui." : "Data baru berhasil disimpan.",
+          "success",
+        );
         closeModal("modalForm");
         loadPenduduk(currentPage);
         loadDashboardStats();
@@ -967,7 +1033,7 @@ function savePenduduk() {
         showToast(result.message || "Gagal menyimpan data.", "error");
       }
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Save error:", error);
       showToast("Terjadi kesalahan saat menyimpan data.", "error");
     });
@@ -976,13 +1042,15 @@ function savePenduduk() {
 function deletePenduduk(id, nama) {
   showConfirm({
     title: "Hapus data ini?",
-    message: nama ? `Data "${nama}" akan dihapus secara permanen.` : "Data ini akan dihapus secara permanen.",
+    message: nama
+      ? `Data "${nama}" akan dihapus secara permanen.`
+      : "Data ini akan dihapus secara permanen.",
     confirmLabel: "Ya, Hapus",
     danger: true,
     onConfirm: () => {
       fetch(`${API_URL}/penduduk/${id}`, { method: "DELETE" })
-        .then(res => res.json())
-        .then(result => {
+        .then((res) => res.json())
+        .then((result) => {
           if (result.success) {
             showToast("Data berhasil dihapus.", "success");
             loadPenduduk(currentPage);
@@ -992,11 +1060,11 @@ function deletePenduduk(id, nama) {
             showToast(result.message || "Gagal menghapus data.", "error");
           }
         })
-        .catch(error => {
+        .catch((error) => {
           console.error("Delete error:", error);
           showToast("Terjadi kesalahan saat menghapus data.", "error");
         });
-    }
+    },
   });
 }
 
@@ -1012,9 +1080,9 @@ function openDuplicateModal() {
   }
 
   fetch(`${API_URL}/penduduk/duplicates`)
-    .then(res => res.json())
-    .then(data => renderDuplicates(data))
-    .catch(error => {
+    .then((res) => res.json())
+    .then((data) => renderDuplicates(data))
+    .catch((error) => {
       console.error("Duplicate error:", error);
       if (content) {
         content.innerHTML = `<p class="table-state">Gagal memuat data duplikat.</p>`;
@@ -1026,14 +1094,18 @@ function renderDuplicates(data) {
   const content = document.getElementById("duplicateContent");
   if (!content) return;
 
-  if (!data || !Array.isArray(data.duplicates) || data.duplicates.length === 0) {
+  if (
+    !data ||
+    !Array.isArray(data.duplicates) ||
+    data.duplicates.length === 0
+  ) {
     content.innerHTML = `<p class="table-state">Tidak ditemukan data duplikat. Data Anda bersih ✓</p>`;
     return;
   }
 
   let html = `<div class="warning-text">Ditemukan ${data.count} NIK yang duplikat.</div>`;
 
-  data.duplicates.forEach(item => {
+  data.duplicates.forEach((item) => {
     html += `
       <div class="duplicate-item">
         <div class="dup-header">
@@ -1043,7 +1115,7 @@ function renderDuplicates(data) {
         <div class="dup-details">
     `;
 
-    item.records.forEach(record => {
+    item.records.forEach((record) => {
       html += `
         <div class="dup-row">
           <span>${escapeHtml(record.nama) || "-"}</span>
@@ -1066,22 +1138,23 @@ function initPajakDropzone() {
   const input = document.getElementById("fileExcelPajak");
   if (!zone || !input) return;
 
-  ["dragenter", "dragover"].forEach(evt => {
-    zone.addEventListener(evt, e => {
+  ["dragenter", "dragover"].forEach((evt) => {
+    zone.addEventListener(evt, (e) => {
       e.preventDefault();
       zone.classList.add("drag-over");
     });
   });
 
-  ["dragleave", "drop"].forEach(evt => {
-    zone.addEventListener(evt, e => {
+  ["dragleave", "drop"].forEach((evt) => {
+    zone.addEventListener(evt, (e) => {
       e.preventDefault();
       zone.classList.remove("drag-over");
     });
   });
 
-  zone.addEventListener("drop", e => {
-    const file = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files[0] : null;
+  zone.addEventListener("drop", (e) => {
+    const file =
+      e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files[0] : null;
     if (file) {
       input.files = e.dataTransfer.files;
       handlePajakFileChosen();
@@ -1122,34 +1195,20 @@ function importPajakExcel() {
       importedPajakData = rows
         .map((row, index) => ({
           id: `preview-pajak-${Date.now()}-${index}`,
-          nama: String(
-            row.Nama ??
-            row.NAMA ??
-            row.nama ??
-            ""
-          ).trim(),
-          dusun: String(
-            row.Dusun ??
-            row.DUSUN ??
-            row.dusun ??
-            ""
-          ).trim(),
-          nop: String(
-            row.NOP ??
-            row.nop ??
-            ""
-          ).trim(),
+          nama: String(row.Nama ?? row.NAMA ?? row.nama ?? "").trim(),
+          dusun: String(row.Dusun ?? row.DUSUN ?? row.dusun ?? "").trim(),
+          nop: String(row.NOP ?? row.nop ?? "").trim(),
           jumlah: normalizeCurrencyValue(
             row["Jumlah Pajak"] ??
-            row["JUMLAH PAJAK"] ??
-            row.Jumlah ??
-            row.JUMLAH ??
-            row.jumlah ??
-            0
+              row["JUMLAH PAJAK"] ??
+              row.Jumlah ??
+              row.JUMLAH ??
+              row.jumlah ??
+              0,
           ),
-          isPreview: true
+          isPreview: true,
         }))
-        .filter(item => item.nama || item.dusun || item.nop || item.jumlah);
+        .filter((item) => item.nama || item.dusun || item.nop || item.jumlah);
 
       renderPajakPreview(importedPajakData);
 
@@ -1159,10 +1218,16 @@ function importPajakExcel() {
         badge.textContent = `${importedPajakData.length} baris siap disimpan`;
       }
 
-      showToast(`Preview data pajak berhasil dimuat (${importedPajakData.length} baris).`, "success");
+      showToast(
+        `Preview data pajak berhasil dimuat (${importedPajakData.length} baris).`,
+        "success",
+      );
     } catch (error) {
       console.error(error);
-      showToast("Gagal membaca Excel pajak. Pastikan kolom Nama, Dusun, NOP, dan Jumlah Pajak tersedia.", "error");
+      showToast(
+        "Gagal membaca Excel pajak. Pastikan kolom Nama, Dusun, NOP, dan Jumlah Pajak tersedia.",
+        "error",
+      );
     }
   };
 
@@ -1198,7 +1263,10 @@ function renderPajakPreview(data) {
   });
 
   tbody.appendChild(fragment);
-  setText("tablePajakSubtitle", `Menampilkan ${data.length} baris pratinjau pajak (belum disimpan)`);
+  setText(
+    "tablePajakSubtitle",
+    `Menampilkan ${data.length} baris pratinjau pajak (belum disimpan)`,
+  );
   setPajakPaginationInfo(1, 1);
   updatePajakPaginationButtons();
 }
@@ -1217,26 +1285,29 @@ function savePajakImport() {
       fetch(`${API_URL}/pajak/import`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          data: importedPajakData.map(item => ({
+          data: importedPajakData.map((item) => ({
             nama: item.nama,
             dusun: item.dusun,
             nop: item.nop,
-            jumlah: Number(item.jumlah || 0)
-          }))
-        })
+            jumlah: Number(item.jumlah || 0),
+          })),
+        }),
       })
-        .then(async res => {
+        .then(async (res) => {
           const result = await res.json();
           if (!res.ok) {
             throw new Error(result.message || "Gagal menyimpan data pajak");
           }
           return result;
         })
-        .then(result => {
-          showToast(result.message || "Data pajak berhasil disimpan.", "success");
+        .then((result) => {
+          showToast(
+            result.message || "Data pajak berhasil disimpan.",
+            "success",
+          );
           importedPajakData = [];
           const badge = document.getElementById("importBadgePajak");
           if (badge) badge.hidden = true;
@@ -1244,11 +1315,14 @@ function savePajakImport() {
           populatePajakDusunFilter();
           loadPajak(1);
         })
-        .catch(error => {
+        .catch((error) => {
           console.error("Save pajak error:", error);
-          showToast(error.message || "Terjadi kesalahan saat menyimpan data pajak.", "error");
+          showToast(
+            error.message || "Terjadi kesalahan saat menyimpan data pajak.",
+            "error",
+          );
         });
-    }
+    },
   });
 }
 
@@ -1279,18 +1353,18 @@ function loadPajak(page = 1) {
     page: currentPajakPage,
     limit: PAJAK_LIMIT,
     search: currentPajakSearch,
-    dusun: currentPajakDusun
+    dusun: currentPajakDusun,
   });
 
   fetch(`${API_URL}/pajak?${params.toString()}`)
-    .then(async res => {
+    .then(async (res) => {
       const result = await res.json();
       if (!res.ok) {
         throw new Error(result.message || "Gagal memuat data pajak");
       }
       return result;
     })
-    .then(result => {
+    .then((result) => {
       totalPajakPage = result.totalPage || 1;
       totalPajakData = result.totalData || 0;
 
@@ -1298,9 +1372,12 @@ function loadPajak(page = 1) {
       setPajakPaginationInfo(currentPajakPage, totalPajakPage);
       updatePajakPaginationButtons();
       togglePajakFilterResetButton();
-      setText("navPajakCount", Number(totalPajakData || 0).toLocaleString("id-ID"));
+      setText(
+        "navPajakCount",
+        Number(totalPajakData || 0).toLocaleString("id-ID"),
+      );
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Load pajak error:", error);
       if (tbody) {
         tbody.innerHTML = `<tr><td colspan="6">${emptyState("Gagal memuat data pajak. Coba refresh kembali.")}</td></tr>`;
@@ -1321,7 +1398,9 @@ function renderPajakTable(data, total) {
     tbody.innerHTML = `<tr><td colspan="6">${emptyState("Tidak ada data pajak ditemukan untuk filter ini.")}</td></tr>`;
     setText(
       "tablePajakSubtitle",
-      total ? "Tidak ada data pada halaman ini." : "Belum ada data pajak. Tambahkan manual atau import Excel."
+      total
+        ? "Tidak ada data pada halaman ini."
+        : "Belum ada data pajak. Tambahkan manual atau import Excel.",
     );
     return;
   }
@@ -1352,27 +1431,31 @@ function renderPajakTable(data, total) {
 
   tbody.appendChild(fragment);
 
-  const filterNote = currentPajakSearch || currentPajakDusun ? " (terfilter)" : "";
-  setText("tablePajakSubtitle", `${Number(total || 0).toLocaleString("id-ID")} data pajak ditemukan${filterNote}`);
+  const filterNote =
+    currentPajakSearch || currentPajakDusun ? " (terfilter)" : "";
+  setText(
+    "tablePajakSubtitle",
+    `${Number(total || 0).toLocaleString("id-ID")} data pajak ditemukan${filterNote}`,
+  );
 }
 
 function populatePajakDusunFilter() {
   fetch(`${API_URL}/pajak/dusun/list`)
-    .then(async res => {
+    .then(async (res) => {
       const result = await res.json();
       if (!res.ok) {
         throw new Error(result.message || "Gagal memuat daftar dusun pajak");
       }
       return result;
     })
-    .then(data => {
+    .then((data) => {
       const select = document.getElementById("filterPajakDusun");
       if (!select || !Array.isArray(data)) return;
 
       const currentValue = select.value;
       select.innerHTML = `<option value="">Semua Dusun</option>`;
 
-      data.forEach(item => {
+      data.forEach((item) => {
         const option = document.createElement("option");
         option.value = item;
         option.textContent = item;
@@ -1381,7 +1464,7 @@ function populatePajakDusunFilter() {
 
       select.value = data.includes(currentValue) ? currentValue : "";
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Load dusun pajak error:", error);
     });
 }
@@ -1396,15 +1479,16 @@ function openPajakModal() {
 
 function editPajak(id) {
   fetch(`${API_URL}/pajak/${id}`)
-    .then(async res => {
+    .then(async (res) => {
       const result = await res.json();
       if (!res.ok) {
         throw new Error(result.message || "Gagal mengambil data pajak");
       }
       return result;
     })
-    .then(item => {
-      document.getElementById("modalPajakTitle").textContent = "Edit Data Pajak";
+    .then((item) => {
+      document.getElementById("modalPajakTitle").textContent =
+        "Edit Data Pajak";
       document.getElementById("editPajakId").value = item.id || "";
       document.getElementById("pajakNama").value = item.nama || "";
       document.getElementById("pajakDusun").value = item.dusun || "";
@@ -1412,7 +1496,7 @@ function editPajak(id) {
       document.getElementById("pajakJumlah").value = Number(item.jumlah || 0);
       openModal("modalPajakForm");
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Edit pajak error:", error);
       showToast(error.message || "Gagal memuat data pajak.", "error");
     });
@@ -1423,7 +1507,9 @@ function savePajak() {
   const nama = document.getElementById("pajakNama").value.trim();
   const dusun = document.getElementById("pajakDusun").value.trim();
   const nop = document.getElementById("pajakNop").value.trim();
-  const jumlah = normalizeCurrencyValue(document.getElementById("pajakJumlah").value);
+  const jumlah = normalizeCurrencyValue(
+    document.getElementById("pajakJumlah").value,
+  );
 
   if (!nama) {
     showToast("Nama wajib diisi.", "error");
@@ -1450,59 +1536,73 @@ function savePajak() {
   fetch(url, {
     method,
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   })
-    .then(async res => {
+    .then(async (res) => {
       const result = await res.json();
       if (!res.ok) {
         throw new Error(result.message || "Gagal menyimpan data pajak");
       }
       return result;
     })
-    .then(result => {
+    .then((result) => {
       showToast(
-        result.message || (id ? "Data pajak berhasil diperbarui." : "Data pajak baru berhasil disimpan."),
-        "success"
+        result.message ||
+          (id
+            ? "Data pajak berhasil diperbarui."
+            : "Data pajak baru berhasil disimpan."),
+        "success",
       );
       closeModal("modalPajakForm");
       populatePajakDusunFilter();
       loadPajak(id ? currentPajakPage : 1);
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Save pajak error:", error);
-      showToast(error.message || "Terjadi kesalahan saat menyimpan data pajak.", "error");
+      showToast(
+        error.message || "Terjadi kesalahan saat menyimpan data pajak.",
+        "error",
+      );
     });
 }
 
 function deletePajak(id, nama) {
   showConfirm({
     title: "Hapus data pajak ini?",
-    message: nama ? `Data pajak milik "${nama}" akan dihapus.` : "Data pajak ini akan dihapus.",
+    message: nama
+      ? `Data pajak milik "${nama}" akan dihapus.`
+      : "Data pajak ini akan dihapus.",
     confirmLabel: "Ya, Hapus",
     danger: true,
     onConfirm: () => {
       fetch(`${API_URL}/pajak/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
       })
-        .then(async res => {
+        .then(async (res) => {
           const result = await res.json();
           if (!res.ok) {
             throw new Error(result.message || "Gagal menghapus data pajak");
           }
           return result;
         })
-        .then(result => {
-          showToast(result.message || "Data pajak berhasil dihapus.", "success");
+        .then((result) => {
+          showToast(
+            result.message || "Data pajak berhasil dihapus.",
+            "success",
+          );
           populatePajakDusunFilter();
           loadPajak(1);
         })
-        .catch(error => {
+        .catch((error) => {
           console.error("Delete pajak error:", error);
-          showToast(error.message || "Terjadi kesalahan saat menghapus data pajak.", "error");
+          showToast(
+            error.message || "Terjadi kesalahan saat menghapus data pajak.",
+            "error",
+          );
         });
-    }
+    },
   });
 }
 
@@ -1599,9 +1699,9 @@ function closeModal(id) {
 }
 
 function initModalDismiss() {
-  document.addEventListener("keydown", e => {
+  document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      document.querySelectorAll(".modal.is-open").forEach(modal => {
+      document.querySelectorAll(".modal.is-open").forEach((modal) => {
         modal.classList.remove("is-open");
         modal.setAttribute("aria-hidden", "true");
       });
@@ -1609,7 +1709,7 @@ function initModalDismiss() {
   });
 
   window.addEventListener("click", function (e) {
-    document.querySelectorAll(".modal.is-open").forEach(modal => {
+    document.querySelectorAll(".modal.is-open").forEach((modal) => {
       if (e.target === modal) {
         modal.classList.remove("is-open");
         modal.setAttribute("aria-hidden", "true");
@@ -1618,7 +1718,14 @@ function initModalDismiss() {
   });
 }
 
-function showConfirm({ title, message, confirmLabel, cancelLabel, danger, onConfirm }) {
+function showConfirm({
+  title,
+  message,
+  confirmLabel,
+  cancelLabel,
+  danger,
+  onConfirm,
+}) {
   const modal = document.getElementById("confirmModal");
   if (!modal) {
     if (window.confirm(message)) onConfirm && onConfirm();
@@ -1626,7 +1733,8 @@ function showConfirm({ title, message, confirmLabel, cancelLabel, danger, onConf
   }
 
   document.getElementById("confirmTitle").textContent = title || "Konfirmasi";
-  document.getElementById("confirmMessage").textContent = message || "Apakah Anda yakin?";
+  document.getElementById("confirmMessage").textContent =
+    message || "Apakah Anda yakin?";
 
   const okBtn = document.getElementById("confirmOkBtn");
   const cancelBtn = document.getElementById("confirmCancelBtn");
@@ -1658,9 +1766,11 @@ function showToast(message, type) {
 
   const kind = type || "info";
   const icons = {
-    success: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M5 13l4 4 10-10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    error: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>',
-    info: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M12 8h.01M12 11v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>'
+    success:
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M5 13l4 4 10-10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    error:
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>',
+    info: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M12 8h.01M12 11v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>',
   };
 
   const toast = document.createElement("div");
@@ -1717,7 +1827,11 @@ function formatTTL(tempat, tanggal) {
   const date = new Date(tanggal);
   const formatted = isNaN(date.getTime())
     ? escapeHtml(tanggal)
-    : date.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
+    : date.toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
 
   return `${escapeHtml(tempat) || "-"}, ${formatted}`;
 }
@@ -1731,7 +1845,10 @@ function normalizeDateInput(value) {
 
 function normalizeCurrencyValue(value) {
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
-  const cleaned = String(value || "").replace(/[^\d,-]/g, "").replace(/\./g, "").replace(",", ".");
+  const cleaned = String(value || "")
+    .replace(/[^\d,-]/g, "")
+    .replace(/\./g, "")
+    .replace(",", ".");
   const parsed = Number(cleaned);
   return Number.isFinite(parsed) ? Math.round(parsed) : 0;
 }
@@ -1755,6 +1872,6 @@ function logout() {
         console.error("Storage error:", error);
       }
       window.location.href = "login.html";
-    }
+    },
   });
 }
