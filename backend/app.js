@@ -45,12 +45,10 @@ app.use((req, res, next) => {
 const authRoute = require("./routes/auth");
 const pendudukRoute = require("./routes/penduduk");
 const pajakRoute = require("./routes/pajak");
-const registerSuratRoute = require("./routes/registerSurat");
 
 app.use("/api/auth", authRoute);
 app.use("/api/penduduk", pendudukRoute);
 app.use("/api/pajak", pajakRoute);
-app.use("/api/register-surat", registerSuratRoute);
 
 // Root endpoint
 app.get("/", (req, res) => {
@@ -58,7 +56,7 @@ app.get("/", (req, res) => {
     message: "Server Website Desa Aktif",
     status: "running",
     timestamp: new Date().toISOString(),
-    services: ["auth", "penduduk", "pajak", "register-surat"],
+    services: ["auth", "penduduk", "pajak"],
   });
 });
 

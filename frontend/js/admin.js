@@ -304,8 +304,8 @@ function renderDusunTable(rows) {
 function getThemeColors() {
   const styles = getComputedStyle(document.documentElement);
   return {
-    primary: styles.getPropertyValue("--primary").trim() || "#2f6b45",
-    accent: styles.getPropertyValue("--accent").trim() || "#c9882b",
+    primary: styles.getPropertyValue("--primary").trim() || "#1d4f9e",
+    accent: styles.getPropertyValue("--accent").trim() || "#fbb81c",
     text: styles.getPropertyValue("--text").trim() || "#17231b",
     muted: styles.getPropertyValue("--text-muted").trim() || "#68776d",
     line: styles.getPropertyValue("--line").trim() || "#d9e3dc",
@@ -315,9 +315,9 @@ function getThemeColors() {
 
 function chartPalette(count) {
   const base = [
-    "#2f6b45",
-    "#c9882b",
-    "#2f5fa8",
+    "#1d4f9e",
+    "#fbb81c",
+    "#3a9d23",
     "#a66b08",
     "#b42318",
     "#027a48",
