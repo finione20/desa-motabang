@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Website | Desa Motabang</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/kelola.css?v=1">
+</head>
+<body>
+  <header class="atas">
+    <img src="assets/logodesa.webp?v=2" alt="">
+    <div><strong>Kelola Website</strong><small>Desa Motabang</small></div>
+    <a href="index.html" target="_blank" rel="noopener">Lihat website</a>
+    <a href="pilih.html">Portal</a>
+  </header>
+  <div class="tata">
+    <nav id="menu" aria-label="Bagian website"></nav>
+    <form id="form" class="panel">
+      <h1 id="namaBagian"></h1>
+      <p id="mode" class="redup"></p>
+      <select id="jenis" hidden></select>
+      <label for="judul" id="lJudul">Judul</label><input id="judul" required maxlength="150">
+      <label for="isi" id="lIsi">Isi</label><textarea id="isi" rows="9"></textarea>
+      <label for="info" id="lInfo">Info</label><input id="info">
+      <label for="gambar">Gambar</label><input id="gambar" type="file" accept="image/*">
+      <label class="cek"><input id="tayang" type="checkbox" checked> Tampilkan di website</label>
+      <div class="aksi">
+        <button id="simpan" class="utama">Simpan</button>
+        <button type="button" id="lihat">Pratinjau</button>
+        <button type="button" id="batal">Kosongkan</button>
+      </div>
+      <p id="pesan" role="status"></p>
+    </form>
+    <section class="panel isian">
+      <h2>Sudah tersimpan</h2>
+      <ul id="daftar"></ul>
+    </section>
+  </div>
+  <dialog id="layar">
+    <div class="bilah">
+      <strong>Pratinjau, belum disimpan</strong>
+      <button type="button" data-lebar="100%">Desktop</button>
+      <button type="button" data-lebar="390px">HP</button>
+      <button type="button" id="tutup">Tutup</button>
+    </div>
+    <iframe id="pratinjau" title="Pratinjau website"></iframe>
+  </dialog>
+  <script src="js/kelola.js?v=4"></script>
+</body>
+</html>

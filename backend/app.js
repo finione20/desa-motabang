@@ -54,6 +54,7 @@ const pendudukAuth = (req, res, next) =>
 
 app.use("/api/penduduk", pendudukAuth, pendudukRoute);
 app.use("/api/pajak", requireAuth, pajakRoute);
+app.use("/api/konten", require("./routes/konten"));
 
 // Root endpoint
 app.get("/", (req, res) => {

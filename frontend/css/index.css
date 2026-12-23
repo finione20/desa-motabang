@@ -59,3 +59,8 @@ section{padding:40px 0}.hero{padding:32px 0 40px;text-align:center;border-radius
 .emblem{order:-1;width:170px;height:170px}.emblem img{height:125px}.hero .btn{display:block;margin:0 0 10px}
 iframe{height:260px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.kartu{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.kartu img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.kartu p,.isi{white-space:pre-line}
+#pengumuman .kartu{grid-template-columns:1fr}
