@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kertas Kerja APBDes | Desa Motabang</title>
+  <link rel="stylesheet" href="css/kelola.css?v=1">
+  <style>
+    main{max-width:1100px;margin:16px auto;padding:0 12px}.panel{margin-bottom:14px;min-width:0}
+    input,select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);min-width:0;max-width:100%}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.grid input,.grid select{width:100%}
+    .gulir{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:4px;text-align:left}
+    summary{cursor:pointer;font-weight:700}.ADD{border-left:8px solid #ffd600}.DD{border-left:8px solid #8d5a3b}.DBH{border-left:8px solid #e53935}.SA{border-left:8px solid #00b050}.SD{border-left:8px solid #0070c0}
+    fieldset{border:0;padding:0;margin:0;min-width:0}
+  </style>
+</head>
+<body>
+  <header class="atas"><div><strong>Kertas Kerja APBDes</strong><small>Desa Motabang</small></div><a href="pilih.html">Portal</a></header>
+  <main>
+    <div class="panel"><label>Tahun anggaran <input id="tahun" type="number" value="2027"></label>
+      <div class="aksi"><button id="draf">Simpan draft</button><button id="final">Simpan penuh &amp; finalisasi</button><button id="ekspor" class="utama">Ekspor Excel</button></div>
+      <p id="pesan" role="status"></p></div>
+    <fieldset id="isi"></fieldset>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script src="js/apbdes-excel.js?v=1"></script>
+  <script src="js/apbdes.js?v=1"></script>
+</body>
+</html>

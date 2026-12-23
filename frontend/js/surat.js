@@ -1,5 +1,6 @@
 const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://localhost:3000/api" : "/api";
 const $ = (id) => document.getElementById(id);
+const el = (tag, teks = "", kelas = "") => Object.assign(document.createElement(tag), { textContent: teks, className: kelas });
 let user = null;
 try { user = JSON.parse(localStorage.getItem("userLogin")); } catch {}
 if (!user?.token) location.replace("login.html");
@@ -24,11 +25,6 @@ let template = null;
 const tglPanjang = (v) => v ? new Date(v).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "";
 
 let tpl = null; // template upload yang sedang dipakai
-let draf = null; // file yang sedang di-upload
-
-const kunci = (label) => label.toLowerCase().replace(/[^a-z]/g, "");
-const ALIAS = { nama: 0, namalengkap: 0, nik: 1, nonik: 1, tempattgllahir: 2, tempattanggallahir: 2, ttl: 2,
-  jeniskelamin: 3, agama: 4, status: 5, statusperkawinan: 5, pekerjaan: 6, alamat: 7 };
 
 function kotak(label, nilai = "") {
   const l = Object.assign(document.createElement("label"), { textContent: label });
@@ -43,23 +39,61 @@ const isian = () => [...$("isian").querySelectorAll("[data-label]")];
 
 function buatIsian() {
   const lama = Object.fromEntries(isian().map((i) => [i.dataset.label, i.value]));
-  ["bawaan1", "bawaan2", "bawaan3"].forEach((n) => ($(n).hidden = Boolean(tpl)));
-  if (tpl) {
-    const label = [...new Set(tpl.semua.filter((f) => tpl.kolom.includes(f.id)).map((f) => f.label))];
-    $("isian").replaceChildren(...label.map((x) => {
-      const awal = tpl.semua.find((f) => f.label === x);
-      const nilai = /dikeluarkandi/.test(kunci(x)) ? awal.contoh
-        : /^(padatanggal|tanggal|tanggalsurat)$/.test(kunci(x)) ? tglPanjang(new Date()) : "";
-      return kotak(x, nilai);
-    }));
-    return;
-  }
+  ["bawaan1", "bawaan2", "bawaan3", "bawaan4"].forEach((n) => ($(n).hidden = Boolean(tpl)));
+  const punya = (k) => Boolean(tpl?.semua.some((f) => kunci(f.label) === k));
+  $("keperluan").hidden = document.querySelector('[for="keperluan"]').hidden = punya("keperluan");
+  $("ketLain").hidden = document.querySelector('[for="ketLain"]').hidden = punya("ketlain");
+  $("nomor").required = $("tanggal").required = !tpl; // kolom tersembunyi jangan menahan unduhan
+  if (tpl) return isianTemplate();
   const j = JENIS[$("jenis").value];
   $("isian").replaceChildren(...[...WARGA, ...j[3]].map((x) => kotak(x, lama[x])));
   $("judul").value = j[1];
   $("pembuka").value = PEMBUKA;
   $("keterangan").value = j[2];
   $("penutup").value = TUTUP;
+}
+
+// Satu kotak per bagian (Ayah, Ibu, Pelapor, ...), masing-masing punya pencarian warga sendiri
+function isianTemplate() {
+  const atur = aturan(tpl.kolom, tpl.semua);
+  const grup = new Map();
+  tpl.semua.filter((f) => atur[f.id]).forEach((f) => {
+    const a = atur[f.id];
+    if (!grup.has(a.bagian)) grup.set(a.bagian, []);
+    if (!grup.get(a.bagian).some((x) => x.f.label === f.label)) grup.get(a.bagian).push({ f, a });
+  });
+  $("isian").replaceChildren(...[...grup].map(([bagian, daftar]) => {
+    const kotakBagian = el("fieldset");
+    if (bagian) kotakBagian.append(el("legend", bagian));
+    const inputs = daftar.map(({ f, a }) => {
+      const k = kunci(f.dasar || f.label);
+      const nilai = a.label === "Nama Sangadi" || /dikeluarkandi/.test(k) ? f.contoh
+        : /^(padatanggal|tanggal|tanggalsurat)$/.test(k) ? tglPanjang(new Date()) : "";
+      const l = el("label", f.pilihan ? `⚠ ${a.label.replace("⚠ ", "")}` : a.label);
+      const input = document.createElement(f.pilihan ? "select" : k === "ketlain" ? "textarea" : "input");
+      if (f.pilihan) input.append(...f.pilihan.map((v) => new Option(v)));
+      input.value = f.pilihan ? f.pilihan.find((v) => v.toLowerCase()[0] === f.contoh.toLowerCase()[0]) && f.pilihan.find((v) => v.length === f.contoh.length) || f.pilihan[0] : nilai;
+      input.dataset.label = f.label;
+      input.dataset.sumber = a.sumber;
+      l.append(input);
+      return l;
+    });
+    if (daftar.some((x) => x.a.sumber !== "")) kotakBagian.append(...cariWarga(bagian, inputs));
+    kotakBagian.append(...inputs);
+    return kotakBagian;
+  }));
+}
+
+function cariWarga(bagian, inputs) {
+  const l = el("label", `Cari data warga${bagian ? ` untuk ${bagian}` : ""} (nama atau NIK)`);
+  const cari = Object.assign(document.createElement("input"), { type: "search", autocomplete: "off" });
+  const hasil = el("div");
+  l.append(cari);
+  pencarian(cari, hasil, (data) => inputs.forEach((label) => {
+    const input = label.querySelector("[data-sumber]");
+    if (input.dataset.sumber !== "") input.value = data[input.dataset.sumber] || "";
+  }));
+  return [l, hasil];
 }
 
 function ambil() {
@@ -74,15 +108,63 @@ function ambil() {
 
 async function buatFile() {
   const zip = await JSZip.loadAsync(tpl ? tpl.buffer : template);
-  const tanda = $("digital").checked ? aset : null;
+  const tanda = $("digital").checked && aset ? { ...aset, geser } : null;
   if (tpl) {
-    const nilai = Object.fromEntries(isian().map((i) => [i.dataset.label,
-      /ketlain/.test(kunci(i.dataset.label)) ? i.value.split("\n").filter(Boolean).map((x, n) => `${String.fromCharCode(97 + n)}. ${x}`).join("  ") : i.value]));
-    await isiUpload(zip, tpl.kolom, nilai, tanda);
+    const nilai = Object.fromEntries(isian().map((i) => [i.dataset.label, i.value]));
+    // Nama tanda tangan yang dikosongkan mengikuti nama pelapor
+    const atur = aturan(tpl.kolom, tpl.semua);
+    const nama = tpl.semua.filter((f) => atur[f.id] && kunci(f.dasar || f.label) === "nama");
+    const pelapor = nama.find((f) => /pelapor/i.test(atur[f.id].bagian)) || nama.at(-1);
+    tpl.semua.filter((f) => f.id.startsWith("u:") && atur[f.id] && !nilai[f.label]).forEach((f) => (nilai[f.label] = nilai[pelapor?.label] || ""));
+    await isiUpload(zip, Object.keys(atur), nilai, tanda, { keperluan: $("keperluan").value.trim(), ketLain: $("ketLain").value });
   } else await isiTemplate(zip, ambil(), tanda);
+  await timesNewRoman(zip);
   return zip.generateAsync({ type: "blob", compression: "DEFLATE",
     mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
 }
+
+// Posisi TTD & cap (EMU, selisih dari posisi awal), disimpan per jenis surat
+const awalGeser = () => ({ ttd: { x: 0, y: 0 }, cap: { x: 0, y: 0 } });
+const kunciGeser = () => `posisi_ttd_${$("jenis").value.startsWith("t") ? $("jenis").value : "bawaan"}`;
+let geser = awalGeser();
+function muatGeser() {
+  try { geser = JSON.parse(localStorage.getItem(kunciGeser())) || awalGeser(); } catch { geser = awalGeser(); }
+}
+
+function pasangGeser() {
+  $("atur").hidden = !$("digital").checked;
+  if (!$("digital").checked || !aset) return;
+  for (const img of $("kertas").querySelectorAll("img")) {
+    const n = ["ttd", "cap"].find((k) => img.src.split(",")[1] === aset[k].split(",")[1]);
+    if (!n) continue;
+    img.classList.add("geser");
+    img.draggable = false;
+    img.onpointerdown = (e) => {
+      e.preventDefault();
+      img.setPointerCapture(e.pointerId);
+      // skala layar terhadap ukuran asli (1 px = 9525 EMU)
+      const skala = img.getBoundingClientRect().width / ((n === "ttd" ? 1600000 : 1340000) / 9525);
+      let dx = 0, dy = 0;
+      img.onpointermove = (m) => {
+        dx = (m.clientX - e.clientX) / skala;
+        dy = (m.clientY - e.clientY) / skala;
+        img.style.transform = `translate(${dx}px, ${dy}px)`;
+      };
+      img.onpointerup = img.onpointercancel = () => {
+        img.onpointermove = img.onpointerup = img.onpointercancel = null;
+        geser[n].x += Math.round(dx * 9525);
+        geser[n].y += Math.round(dy * 9525);
+        localStorage.setItem(kunciGeser(), JSON.stringify(geser));
+        pratinjau();
+      };
+    };
+  }
+}
+$("ulangPosisi").onclick = () => {
+  geser = awalGeser();
+  localStorage.removeItem(kunciGeser());
+  pratinjau();
+};
 
 // Pratinjau = file Word yang sama dengan yang akan diunduh
 let tundaLihat;
@@ -91,7 +173,8 @@ function pratinjau() {
   tundaLihat = setTimeout(async () => {
     if (!template) return;
     try {
-      await docx.renderAsync(await buatFile(), $("kertas"));
+      await docx.renderAsync(await buatFile(), $("kertas"), null, { useBase64URL: true, experimental: true });
+      pasangGeser();
     } catch (e) { $("pesan").textContent = e.message; }
   }, 400);
 }
@@ -106,39 +189,47 @@ async function api(path, method = "GET", body) {
     localStorage.removeItem("userLogin");
     location.replace("login.html");
   }
-  if (!res.ok) throw new Error("Gagal terhubung ke server");
+  if (!res.ok) {
+    const info = await res.json().catch(() => ({}));
+    throw new Error(info.message || `Server menolak permintaan (${res.status})`);
+  }
   return res.json();
 }
 
-let tunda;
-$("cari").oninput = () => {
-  clearTimeout(tunda);
-  tunda = setTimeout(async () => {
-    const q = $("cari").value.trim();
-    if (q.length < 3) return $("hasil").replaceChildren();
-    try {
-      const { data } = await api(`/penduduk?limit=8&search=${encodeURIComponent(q)}`);
-      if (q !== $("cari").value.trim()) return;
-      $("hasil").replaceChildren(...data.map((w) => {
-        const b = el("button", `${w.nama} | ${w.nik || "-"} | ${w.dusun || "-"}`);
-        b.type = "button";
-        b.onclick = () => {
-          const isi = [w.nama, w.nik, [w.tempat_lahir, tglPanjang(w.tanggal_lahir)].filter(Boolean).join(", "),
-            w.jenis_kelamin, w.agama, w.status, w.pekerjaan, [w.alamat, w.dusun].filter(Boolean).join(", ")];
-          isian().forEach((input) => {
-            const n = tpl ? ALIAS[kunci(input.dataset.label)] : WARGA.indexOf(input.dataset.label);
-            if (n >= 0) input.value = isi[n] || "";
-          });
-          $("hasil").replaceChildren();
-          $("cari").value = "";
-          pratinjau();
-        };
-        return b;
-      }));
-      if (!data.length) $("hasil").append(el("p", "Tidak ditemukan. Isi manual di bawah.", "redup"));
-    } catch (e) { $("pesan").textContent = e.message; }
-  }, 300);
-};
+function pencarian(cari, hasil, pakai) {
+  let tunda;
+  cari.oninput = () => {
+    clearTimeout(tunda);
+    tunda = setTimeout(async () => {
+      const q = cari.value.trim();
+      if (q.length < 3) return hasil.replaceChildren();
+      try {
+        const { data } = await api(`/penduduk?limit=8&search=${encodeURIComponent(q)}`);
+        if (q !== cari.value.trim()) return;
+        hasil.replaceChildren(...data.map((w) => {
+          const b = el("button", `${w.nama} | ${w.nik || "-"} | ${w.dusun || "-"}`);
+          b.type = "button";
+          b.onclick = () => {
+            // urutan sama dengan SUMBER
+            pakai([w.nama, w.nik, [w.tempat_lahir, tglPanjang(w.tanggal_lahir)].filter(Boolean).join(", "),
+              w.jenis_kelamin, w.agama, w.status, w.pekerjaan, [w.alamat, w.dusun].filter(Boolean).join(", "),
+              umur(w.tanggal_lahir)]);
+            hasil.replaceChildren();
+            cari.value = "";
+            pratinjau();
+          };
+          return b;
+        }));
+        if (!data.length) hasil.append(el("p", "Tidak ditemukan. Isi manual di bawah.", "redup"));
+      } catch (e) { $("pesan").textContent = e.message; }
+    }, 300);
+  };
+}
+const umur = (t) => t ? String(Math.floor((Date.now() - new Date(t)) / 31557600000)) : "";
+pencarian($("cari"), $("hasil"), (data) => isian().forEach((input) => {
+  const n = WARGA.indexOf(input.dataset.label);
+  if (n >= 0) input.value = data[n] || "";
+}));
 
 $("form").onsubmit = async (event) => {
   event.preventDefault();
@@ -163,83 +254,36 @@ $("form").onsubmit = async (event) => {
 function awalTanggal() {
   $("tanggal").value = new Date().toLocaleDateString("en-CA");
 }
-async function muatDaftar(pilih) {
-  const rows = await api("/template").catch(() => []);
-  const lama = $("jenis").value;
-  $("jenis").replaceChildren(...JENIS.map((j, i) => new Option(j[0], i)), ...rows.map((r) => new Option(`Template: ${r.nama}`, `t${r.id}`)));
-  $("daftarNama").replaceChildren(...rows.map((r) => new Option(r.nama)));
-  $("jenis").value = lama;
-  if ($("jenis").selectedIndex < 0) $("jenis").value = 0;
-  if (pilih) $("jenis").value = `t${rows.find((r) => r.nama === pilih)?.id}`;
+async function muatDaftar() {
+  const [rows, sembunyi] = await Promise.all([api("/template"), api("/template/sembunyi")]).catch(() => [[], []]);
+  $("jenis").replaceChildren(
+    ...JENIS.map((j, i) => new Option(j[0], i)).filter((o) => !sembunyi.includes(o.text)),
+    ...rows.map((r) => new Option(r.nama, `t${r.id}`)));
+  await pilihJenis();
 }
-
 async function pilihJenis() {
   const v = $("jenis").value;
   try {
     tpl = null;
+    $("cari").hidden = document.querySelector('[for="cari"]').hidden = v.startsWith("t");
+    $("hasil").replaceChildren();
     if (v.startsWith("t")) {
       const data = await api(`/template/${v.slice(1)}`);
       const buffer = await (await fetch(data.file)).arrayBuffer();
-      tpl = { ...data, buffer, semua: deteksi(await bacaDocx(await JSZip.loadAsync(buffer))) };
+      const doc = await bacaDocx(await JSZip.loadAsync(buffer));
+      tpl = { ...data, buffer, semua: deteksi(doc) };
     }
+    muatGeser();
     buatIsian();
     pratinjau();
   } catch (e) { $("pesan").textContent = e.message; }
 }
 $("jenis").onchange = pilihJenis;
 
-$("berkas").onchange = async () => {
-  const file = $("berkas").files[0];
-  draf = null;
-  $("temuan").replaceChildren();
-  if (!file) return;
-  if (file.size > 2e6) return ($("pesan").textContent = "File maksimal 2 MB. Perkecil gambar di dalamnya.");
-  try {
-    const semua = deteksi(await bacaDocx(await JSZip.loadAsync(file)));
-    draf = { file, semua };
-    $("namaTpl").value ||= file.name.replace(/\.docx$/i, "");
-    $("temuan").replaceChildren(el("p", semua.length
-      ? "Centang bagian yang diisi setiap membuat surat. Yang tidak dicentang dibiarkan seperti di file."
-      : "Tidak ada isian terdeteksi. Tulis {Nama}, {NIK}, dan seterusnya di file Word.", "redup"),
-    ...semua.map((f) => {
-      const l = el("label", "", "cek");
-      const c = Object.assign(document.createElement("input"), { type: "checkbox", checked: !/dikeluarkandi/.test(kunci(f.label)), value: f.id });
-      l.append(c, `${f.label}${f.contoh ? ` (sekarang: ${f.contoh})` : ""}`);
-      return l;
-    }));
-  } catch { $("pesan").textContent = "File tidak bisa dibaca. Pastikan formatnya .docx."; }
-};
-
-$("simpanTpl").onclick = async () => {
-  const nama = $("namaTpl").value.trim();
-  if (!draf || !nama) return ($("pesan").textContent = "Pilih file dan isi nama template dulu.");
-  if ([...$("daftarNama").options].some((o) => o.value === nama) && !confirm(`Template "${nama}" sudah ada. Perbarui?`)) return;
-  try {
-    const data = await new Promise((ok) => {
-      const r = new FileReader();
-      r.onload = () => ok(r.result);
-      r.readAsDataURL(draf.file);
-    });
-    await api("/template", "POST", { nama, file: data, kolom: [...$("temuan").querySelectorAll("input:checked")].map((c) => c.value) });
-    await muatDaftar(nama);
-    await pilihJenis();
-    $("unggah").open = false;
-    $("pesan").textContent = "Template tersimpan.";
-  } catch (e) { $("pesan").textContent = e.message; }
-};
-
-$("hapusTpl").onclick = async () => {
-  if (!tpl || !confirm(`Hapus template "${tpl.nama}"?`)) return;
-  try {
-    await api(`/template/${$("jenis").value.slice(1)}`, "DELETE");
-    await muatDaftar();
-    await pilihJenis();
-  } catch (e) { $("pesan").textContent = e.message; }
-};
-
-$("form").oninput = (e) => { if (!e.target.closest("#unggah")) pratinjau(); };
-$("form").onreset = () => setTimeout(() => { $("jenis").value = 0; tpl = null; $("isian").replaceChildren(); buatIsian(); awalTanggal(); $("pesan").textContent = ""; pratinjau(); });
+$("form").oninput = () => pratinjau();
+$("form").onreset = () => setTimeout(() => { $("jenis").selectedIndex = 0; $("isian").replaceChildren(); pilihJenis(); awalTanggal(); $("pesan").textContent = ""; pratinjau(); });
 $("jenis").replaceChildren(...JENIS.map((j, i) => new Option(j[0], i)));
+muatGeser();
 buatIsian();
 muatDaftar();
 awalTanggal();

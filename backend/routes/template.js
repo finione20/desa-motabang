@@ -1,15 +1,42 @@
 const router = require("express").Router();
 const db = require("../config/database");
 
+// Tabel dibuat otomatis, jadi template.sql tidak perlu dijalankan manual
+let siap;
+const siapkan = () => (siap ||= db.query(
+  `CREATE TABLE IF NOT EXISTS public.template_surat (
+     id serial primary key, nama text not null unique, file text not null,
+     kolom jsonb not null default '[]', diubah timestamptz not null default now());
+   ALTER TABLE public.template_surat ENABLE ROW LEVEL SECURITY;
+   CREATE TABLE IF NOT EXISTS public.surat_sembunyi (nama text primary key);
+   ALTER TABLE public.surat_sembunyi ENABLE ROW LEVEL SECURITY;`
+).catch((err) => { siap = null; throw err; }));
+
 const wrap = (fn) => (req, res) =>
-  fn(req, res).catch((err) => {
+  siapkan().then(() => fn(req, res)).catch((err) => {
     console.error("Template error:", err.message);
-    res.status(500).json({ message: "Gagal memproses template" });
+    res.status(500).json({ message: `Database gagal (kode ${err.code || "tidak diketahui"})` });
   });
 const id = (req) => parseInt(req.params.id) || 0;
 
 router.get("/", wrap(async (req, res) => {
   res.json((await db.query("SELECT id, nama FROM template_surat ORDER BY nama")).rows);
+}));
+
+// Jenis surat bawaan yang dihapus dari daftar
+router.get("/sembunyi", wrap(async (req, res) => {
+  res.json((await db.query("SELECT nama FROM surat_sembunyi")).rows.map((r) => r.nama));
+}));
+
+router.put("/sembunyi", wrap(async (req, res) => {
+  let body = req.body;
+  if (Buffer.isBuffer(body)) body = JSON.parse(body.toString("utf8"));
+  const nama = String(body?.nama || "").slice(0, 50);
+  if (!nama) return res.status(400).json({ message: "Nama wajib diisi" });
+  await db.query(body.sembunyi
+    ? "INSERT INTO surat_sembunyi (nama) VALUES ($1) ON CONFLICT DO NOTHING"
+    : "DELETE FROM surat_sembunyi WHERE nama = $1", [nama]);
+  res.json({ message: "Tersimpan" });
 }));
 
 router.get("/:id", wrap(async (req, res) => {

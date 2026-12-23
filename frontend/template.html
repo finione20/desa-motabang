@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Template Surat | Desa Motabang</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/kelola.css?v=1">
+  <style>
+    .surat{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:20px;max-width:1400px;margin:0 auto;padding:20px;align-items:start}
+    select{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+    #hasil button{display:block;width:100%;text-align:left;margin-top:4px}
+    #wadah{position:sticky;top:12px;max-height:94vh;overflow:auto;background:#777;border-radius:8px}
+    #kertas{zoom:.8}#kertas .docx-wrapper{padding:12px}
+    fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;min-width:0}legend{font-weight:700}
+    #unggah{margin-bottom:8px;border-bottom:1px solid var(--line);padding-bottom:12px}
+    #kertas img.geser{cursor:move;touch-action:none;outline:1px dashed #1565c0}
+    #unggah summary{cursor:pointer;font-weight:700}
+    @media(max-width:900px){.surat{grid-template-columns:minmax(0,1fr);padding:12px}#wadah{position:static}#kertas{zoom:.45}}
+  </style>
+</head>
+<body>
+  <header class="atas">
+    <img src="assets/logodesa.webp?v=2" alt="">
+    <div><strong>Template Surat</strong><small>Desa Motabang</small></div>
+    <a href="surat.html">Buat Surat</a> <a href="pilih.html">Portal</a>
+  </header>
+  <main class="panel" style="max-width:760px;margin:20px auto">
+    <h2>Tambah template</h2>
+    <label for="berkas">File Word (.docx)</label><input id="berkas" type="file" accept=".docx">
+    <label for="namaTpl">Nama jenis surat</label><input id="namaTpl">
+    <div id="temuan"></div>
+    <div class="aksi"><button type="button" id="simpanTpl" class="utama">Simpan template</button></div>
+    <p id="pesan" role="status"></p>
+    <h2>Jenis surat</h2>
+    <div id="daftar"></div>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="js/surat-docx.js?v=6"></script>
+  <script src="js/template.js?v=1"></script>
+</body>
+</html>
