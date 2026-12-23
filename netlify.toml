@@ -4,7 +4,7 @@
 
 [functions]
   directory = "netlify/functions"
-  external_node_modules = ["express", "body-parser", "cors", "pg", "dotenv", "multer", "xlsx", "serverless-http"]
+  external_node_modules = ["express", "cors", "pg", "dotenv", "serverless-http"]
   node_bundler = "esbuild"
   included_files = ["backend/**"]
 
@@ -23,3 +23,13 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000"

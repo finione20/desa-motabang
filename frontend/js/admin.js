@@ -58,11 +58,10 @@ async function downloadFile(path, filename) {
   try {
     const response = await fetch(`${API_URL}${path}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(await response.blob());
-    link.download = filename;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    const rows = await response.json();
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), "Data");
+    XLSX.writeFile(workbook, filename);
   } catch (error) {
     console.error("Export error:", error);
     showToast("Gagal mengunduh file.", "error");
@@ -676,7 +675,7 @@ function renderPreviewTable(data) {
       <td>${escapeHtml(item.nama) || "-"}</td>
       <td>${escapeHtml(item.jenis_kelamin) || "-"}</td>
       <td>${formatTTL(item.tempat_lahir, item.tanggal_lahir)}</td>
-      <td>${item.usia || "-"}</td>
+      <td>${escapeHtml(item.usia) || "-"}</td>
       <td>${escapeHtml(item.alamat) || "-"}</td>
       <td><span class="badge-danger">Preview</span></td>
     `;
@@ -816,7 +815,7 @@ function renderPendudukTable(data) {
       <td>${escapeHtml(item.nama) || "-"}</td>
       <td>${escapeHtml(item.jenis_kelamin) || "-"}</td>
       <td>${formatTTL(item.tempat_lahir, item.tanggal_lahir)}</td>
-      <td>${item.usia || "-"}</td>
+      <td>${escapeHtml(item.usia) || "-"}</td>
       <td>${escapeHtml(item.alamat) || "-"}</td>
       <td>
         <div class="action-buttons">
@@ -1855,13 +1854,13 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
+// Untuk teks di dalam onclick="...('...')": escape JavaScript dulu, lalu HTML
 function escapeJsString(value) {
-  return String(value || "")
+  const js = String(value || "")
     .replace(/\\/g, "\\\\")
     .replace(/'/g, "\\'")
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, " ")
-    .replace(/\r/g, " ");
+    .replace(/[\r\n\u2028\u2029]/g, " ");
+  return escapeHtml(js);
 }
 
 function formatTTL(tempat, tanggal) {

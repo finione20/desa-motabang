@@ -211,8 +211,6 @@ router.post("/import", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Gagal import data pajak",
-      error: err.message,
-      code: err.code,
     });
   }
 });
@@ -402,7 +400,6 @@ router.post("/", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Gagal menambah data pajak",
-      error: err.message,
     });
   }
 });
@@ -479,7 +476,6 @@ router.put("/:id", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Gagal memperbarui data pajak",
-      error: err.message,
     });
   }
 });

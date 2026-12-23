@@ -15,6 +15,7 @@ const allowedOrigins = [
 ];
 
 app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
 app.use(
   cors({
@@ -77,7 +78,7 @@ app.use((err, req, res, next) => {
 
   return res.status(500).json({
     status: "error",
-    message: err.message || "Internal Server Error",
+    message: "Internal Server Error",
   });
 });
 

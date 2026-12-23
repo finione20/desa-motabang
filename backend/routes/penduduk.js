@@ -331,8 +331,6 @@ router.post("/import", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Gagal import data",
-      error: err.message,
-      code: err.code,
     });
   }
 });
@@ -836,7 +834,6 @@ router.post("/", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Gagal menambah data",
-      error: err.message,
     });
   }
 });
@@ -895,7 +892,6 @@ router.put("/:id", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Gagal memperbarui data",
-      error: err.message,
     });
   }
 });
