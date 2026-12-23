@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buat Surat | Desa Motabang</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/kelola.css?v=1">
+  <style>
+    .surat{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:20px;max-width:1400px;margin:0 auto;padding:20px;align-items:start}
+    select{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+    #hasil button{display:block;width:100%;text-align:left;margin-top:4px}
+    #wadah{position:sticky;top:12px;max-height:94vh;overflow:auto;background:#777;border-radius:8px}
+    #kertas{zoom:.8}#kertas .docx-wrapper{padding:12px}
+    #unggah{margin-bottom:8px;border-bottom:1px solid var(--line);padding-bottom:12px}
+    #unggah summary{cursor:pointer;font-weight:700}
+    @media(max-width:900px){.surat{grid-template-columns:minmax(0,1fr);padding:12px}#wadah{position:static}#kertas{zoom:.45}}
+  </style>
+</head>
+<body>
+  <header class="atas">
+    <img src="assets/logodesa.webp?v=2" alt="">
+    <div><strong>Buat Surat</strong><small>Desa Motabang</small></div>
+    <a href="pilih.html">Portal</a>
+  </header>
+  <div class="surat">
+    <form id="form" class="panel">
+      <details id="unggah"><summary>Upload atau perbarui template</summary>
+        <label for="berkas">File Word (.docx)</label><input id="berkas" type="file" accept=".docx">
+        <label for="namaTpl">Nama template</label><input id="namaTpl" list="daftarNama"><datalist id="daftarNama"></datalist>
+        <div id="temuan"></div>
+        <div class="aksi"><button type="button" id="simpanTpl">Simpan template</button><button type="button" id="hapusTpl">Hapus template terpilih</button></div>
+      </details>
+      <label for="jenis">Jenis surat</label><select id="jenis"></select>
+      <div id="bawaan1"><label for="judul">Judul surat</label><input id="judul"></div>
+      <div id="bawaan2">
+      <label for="nomor">Nomor surat</label><input id="nomor" required placeholder="Ketik nomor surat">
+      <label for="tanggal">Dikeluarkan tanggal</label><input id="tanggal" type="date" required>
+      </div>
+      <label for="cari">Cari data warga (nama atau NIK)</label><input id="cari" type="search" autocomplete="off">
+      <div id="hasil"></div>
+      <div id="isian"></div>
+      <div id="bawaan3">
+      <label for="pembuka">Kalimat pembuka</label><textarea id="pembuka" rows="3"></textarea>
+      <label for="keterangan">Keterangan (di bawah data warga)</label><textarea id="keterangan" rows="3"></textarea>
+      <label for="keperluan">Keperluan</label><input id="keperluan">
+      <label for="ketLain">Ket. Lain (satu baris per poin, huruf a, b, c otomatis)</label><textarea id="ketLain" rows="3"></textarea>
+      <label for="penutup">Penutup</label><textarea id="penutup" rows="3"></textarea>
+      <label for="sangadi">Nama Sangadi</label><input id="sangadi" value="Ismael Dilapanga, SE">
+      </div>
+      <label class="cek"><input id="digital" type="checkbox"> Pakai tanda tangan dan cap digital</label>
+      <p class="redup">Tidak dicentang berarti dibubuhi tanda tangan dan cap basah.</p>
+      <div class="aksi"><button id="unduh" class="utama">Simpan dan unduh Word</button><button type="reset">Kosongkan</button></div>
+      <p id="pesan" role="status"></p>
+    </form>
+    <div id="wadah"><div id="kertas"></div></div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.5/dist/docx-preview.min.js"></script>
+  <script src="js/surat-docx.js?v=3"></script>
+  <script src="js/surat.js?v=3"></script>
+</body>
+</html>
