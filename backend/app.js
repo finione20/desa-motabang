@@ -2,7 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-const db = require("./config/database");
+const { requireAuth } = require("./lib/security");
 
 const app = express();
 
@@ -47,8 +47,12 @@ const pendudukRoute = require("./routes/penduduk");
 const pajakRoute = require("./routes/pajak");
 
 app.use("/api/auth", authRoute);
-app.use("/api/penduduk", pendudukRoute);
-app.use("/api/pajak", pajakRoute);
+// Hanya statistik ringkas yang boleh diakses publik (dipakai beranda)
+const pendudukAuth = (req, res, next) =>
+  req.method === "GET" && req.path === "/stats" ? next() : requireAuth(req, res, next);
+
+app.use("/api/penduduk", pendudukAuth, pendudukRoute);
+app.use("/api/pajak", requireAuth, pajakRoute);
 
 // Root endpoint
 app.get("/", (req, res) => {
@@ -58,54 +62,6 @@ app.get("/", (req, res) => {
     timestamp: new Date().toISOString(),
     services: ["auth", "penduduk", "pajak"],
   });
-});
-
-// Test database endpoint
-app.get("/api/test-db", async (req, res) => {
-  try {
-    const result = await db.query("SELECT 1 + 1 AS solution");
-
-    res.json({
-      status: "success",
-      message: "Database connected",
-      result: result.rows[0].solution,
-      database: "PostgreSQL / Supabase",
-    });
-  } catch (err) {
-    return res.status(500).json({
-      status: "error",
-      message: "Database connection failed",
-      error: err.message,
-    });
-  }
-});
-
-// Debug users
-app.get("/api/debug-users", async (req, res) => {
-  try {
-    const result = await db.query(`
-      SELECT
-        id,
-        username,
-        length(username) AS username_length,
-        quote_literal(username) AS raw_username,
-        role
-      FROM public.users
-      ORDER BY id ASC
-    `);
-
-    res.json({
-      status: "success",
-      total: result.rows.length,
-      users: result.rows,
-    });
-  } catch (err) {
-    return res.status(500).json({
-      status: "error",
-      message: "Gagal membaca public.users",
-      error: err.message,
-    });
-  }
 });
 
 // Error handling middleware

@@ -25,6 +25,50 @@ const API_URL =
     ? "http://localhost:3000/api"
     : "/api";
 
+function getToken() {
+  try {
+    return JSON.parse(localStorage.getItem("userLogin"))?.token || null;
+  } catch {
+    return null;
+  }
+}
+
+function endSession() {
+  try {
+    localStorage.removeItem("userLogin");
+  } catch {}
+  window.location.replace("login.html");
+}
+
+if (!getToken()) endSession();
+
+// Semua request ke API otomatis membawa token
+const nativeFetch = window.fetch.bind(window);
+window.fetch = async (url, options = {}) => {
+  if (!String(url).startsWith(API_URL)) return nativeFetch(url, options);
+
+  const headers = new Headers(options.headers);
+  headers.set("Authorization", `Bearer ${getToken()}`);
+  const response = await nativeFetch(url, { ...options, headers });
+  if (response.status === 401) endSession();
+  return response;
+};
+
+async function downloadFile(path, filename) {
+  try {
+    const response = await fetch(`${API_URL}${path}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(await response.blob());
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  } catch (error) {
+    console.error("Export error:", error);
+    showToast("Gagal mengunduh file.", "error");
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   initClock();
@@ -1069,7 +1113,7 @@ function deletePenduduk(id, nama) {
 }
 
 function exportExcel() {
-  window.open(`${API_URL}/penduduk/export/excel`, "_blank");
+  downloadFile("/penduduk/export/excel", "data-penduduk.xlsx");
 }
 
 function openDuplicateModal() {
@@ -1678,7 +1722,7 @@ function updatePajakPaginationButtons() {
 }
 
 function exportPajakExcel() {
-  window.open(`${API_URL}/pajak/export/excel`, "_blank");
+  downloadFile("/pajak/export/excel", "data-pajak.xlsx");
 }
 
 function openModal(id) {
