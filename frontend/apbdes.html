@@ -5,24 +5,45 @@
   <title>Kertas Kerja APBDes | Desa Motabang</title>
   <link rel="stylesheet" href="css/kelola.css?v=1">
   <style>
-    main{max-width:1100px;margin:16px auto;padding:0 12px}.panel{margin-bottom:14px;min-width:0}
-    input,select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);min-width:0;max-width:100%}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.grid input,.grid select{width:100%}
-    .gulir{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:4px;text-align:left}
-    summary{cursor:pointer;font-weight:700}.ADD{border-left:8px solid #ffd600}.DD{border-left:8px solid #8d5a3b}.DBH{border-left:8px solid #e53935}.SA{border-left:8px solid #00b050}.SD{border-left:8px solid #0070c0}
-    fieldset{border:0;padding:0;margin:0;min-width:0}
+    .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+    .bar label{margin:0}.bar input#tahun{width:100px;padding:6px}#pesan{margin:0;flex-basis:100%}#pesan:empty{display:none}#status{flex:1;color:var(--muted)}
+    main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px;align-items:start}
+    .panel{margin-bottom:12px;padding:16px;min-width:0}
+    main input:not([type=checkbox]),select{width:100%;font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);min-width:0}
+    label{margin:8px 0 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px}
+    .gulir{overflow-x:auto;margin:8px 0}#isi table{border-collapse:collapse;min-width:760px;width:100%}#isi td,#isi th{border:1px solid var(--line);padding:3px;text-align:left}
+    #isi td:first-child{min-width:260px}#isi td:nth-child(2){min-width:180px}
+    summary{cursor:pointer;font-weight:700}.ADD{border-left:8px solid #ffd600}.DD{border-left:8px solid #8d5a3b}.DBH{border-left:8px solid #e53935}.SA{border-left:8px solid #00b050}.SD{border-left:8px solid #0070c0}.SDBH{border-left:8px solid #b19cd9}
+    .hitung{border-bottom:1px solid var(--line);padding-bottom:8px;align-items:end}#urung{position:fixed;left:14px;bottom:14px;z-index:9;background:var(--card);border:2px solid var(--gold);border-radius:8px;padding:8px}
+    fieldset{border:0;min-width:0}
+    #pratinjauKotak{position:sticky;top:70px;min-width:0}#tab{display:flex;gap:4px;overflow-x:auto}#tab button{white-space:nowrap}
+    #tab [aria-pressed=true]{border-color:var(--gold);border-width:2px;font-weight:700}
+    #lembar{overflow:auto;height:calc(100vh - 190px);background:#fff;color:#000;border:1px solid var(--line);padding:12px}
+    #lembar table{table-layout:fixed;border-collapse:collapse;font-size:13px}#lembar td{padding:2px 4px;height:21px;vertical-align:top;overflow-wrap:anywhere}#lembar .garis{border:1px solid #000}
+    #lembar div{display:flex}#lembar input{flex:1;min-width:0;width:100%;font:inherit;padding:0;border:0;border-bottom:1px dashed #1d4f9e;background:#1d4f9e14;color:inherit;border-radius:0}
+    #lihat{display:none}
+    #pulih,#masalah{flex-basis:100%}#isiMasalah{display:flex;flex-direction:column;gap:4px;max-height:35vh;overflow:auto;margin-top:6px}#isiMasalah button{text-align:left}
+    #isi details{scroll-margin-top:140px}
+    @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}#lihat{display:block}#pratinjauKotak{display:none;position:static}.mode-pratinjau #pratinjauKotak{display:block}.mode-pratinjau #isi{display:none}}
   </style>
 </head>
 <body>
   <header class="atas"><div><strong>Kertas Kerja APBDes</strong><small>Desa Motabang</small></div><a href="pilih.html">Portal</a></header>
+  <div class="bar">
+    <label>Tahun <input id="tahun" type="number" value="2027"></label><span id="status"></span>
+    <button id="lihat">Form / Pratinjau</button><button id="draf" title="Ctrl+S">Simpan draft</button><button id="final">Finalisasi</button><button id="ekspor" class="utama">Ekspor Excel</button>
+    <p id="pesan" role="status"></p>
+    <div id="pulih" hidden><span id="waktuCadangan"></span> <button id="pakai">Pulihkan</button> <button id="buang">Buang</button></div>
+    <details id="masalah" hidden><summary id="jumlahMasalah"></summary><div id="isiMasalah"></div></details>
+  </div>
   <main>
-    <div class="panel"><label>Tahun anggaran <input id="tahun" type="number" value="2027"></label>
-      <div class="aksi"><button id="draf">Simpan draft</button><button id="final">Simpan penuh &amp; finalisasi</button><button id="ekspor" class="utama">Ekspor Excel</button></div>
-      <p id="pesan" role="status"></p></div>
     <fieldset id="isi"></fieldset>
+    <section id="pratinjauKotak" aria-label="Pratinjau Excel"><div id="tab"></div><div id="lembar"></div></section>
   </main>
+  <datalist id="daftarRek"></datalist>
+  <div id="urung" role="status" hidden><span id="teksUrung"></span> <button id="urungkan">Urungkan</button> <button id="tutupUrung">Tutup</button></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-  <script src="js/apbdes-excel.js?v=1"></script>
-  <script src="js/apbdes.js?v=1"></script>
+  <script src="js/apbdes-excel.js?v=4"></script>
+  <script src="js/apbdes.js?v=4"></script>
 </body>
 </html>
