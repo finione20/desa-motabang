@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kertas Kerja APBDes | Desa Motabang</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap">
   <link rel="stylesheet" href="css/kelola.css?v=1">
   <style>
     .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -11,8 +12,13 @@
     .panel{margin-bottom:12px;padding:16px;min-width:0}
     main input:not([type=checkbox]),select{width:100%;font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);min-width:0}
     label{margin:8px 0 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px}
-    .gulir{overflow-x:auto;margin:8px 0}#isi table{border-collapse:collapse;min-width:760px;width:100%}#isi td,#isi th{border:1px solid var(--line);padding:3px;text-align:left}
-    #isi td:first-child{min-width:260px}#isi td:nth-child(2){min-width:180px}
+    .gulir{container-type:inline-size;margin:8px 0}
+    #isi table,#isi tbody{display:block}#isi tr:first-child{display:none}
+    #isi tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px}
+    #isi td{display:block;min-width:0;grid-column:span 2}#isi td::before{content:attr(data-label);display:block;font-size:.8rem;color:var(--muted)}
+    #isi td.k0,#isi td.k1{grid-column:span 6}#isi td.k5,#isi td.k6{grid-column:span 3}#isi td.k6 strong{display:block;padding-top:6px}
+    #isi td.k7{grid-column:1/-1;text-align:right}#isi td.k7 button{margin-left:6px}
+    @container (max-width:540px){#isi td.k0,#isi td.k1{grid-column:1/-1}#isi td.k2,#isi td.k3,#isi td.k4{grid-column:span 4}#isi td.k5,#isi td.k6{grid-column:span 6}}
     summary{cursor:pointer;font-weight:700}.ADD{border-left:8px solid #ffd600}.DD{border-left:8px solid #8d5a3b}.DBH{border-left:8px solid #e53935}.SA{border-left:8px solid #00b050}.SD{border-left:8px solid #0070c0}.SDBH{border-left:8px solid #b19cd9}
     .hitung{border-bottom:1px solid var(--line);padding-bottom:8px;align-items:end}#urung{position:fixed;left:14px;bottom:14px;z-index:9;background:var(--card);border:2px solid var(--gold);border-radius:8px;padding:8px}
     fieldset{border:0;min-width:0}
@@ -25,17 +31,47 @@
     #pulih,#masalah{flex-basis:100%}#isiMasalah{display:flex;flex-direction:column;gap:4px;max-height:35vh;overflow:auto;margin-top:6px}#isiMasalah button{text-align:left}
     #isi details{scroll-margin-top:140px}
     @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}#lihat{display:block}#pratinjauKotak{display:none;position:static}.mode-pratinjau #pratinjauKotak{display:block}.mode-pratinjau #isi{display:none}}
-    #isi table{min-width:1040px}#isi td input[type=number]{min-width:76px}#isi td:nth-child(3) input{min-width:64px}#isi td:nth-child(6) input{min-width:120px}
     #lembar td:not(.garis){white-space:nowrap;overflow-wrap:normal}
+    .bar{box-shadow:0 2px 8px #0001}#status{font-weight:700}#status[data-keadaan=belum]{color:#b45309}#status[data-keadaan=aman]{color:#15803d}
+    :root[data-theme=dark] #status[data-keadaan=belum]{color:#fbbf24}:root[data-theme=dark] #status[data-keadaan=aman]{color:#4ade80}
+    #final{margin-left:20px;border-color:#dc2626}button:disabled{cursor:not-allowed}
+    .pagu{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+    .dana{border:1px solid var(--line);border-left-width:6px;border-radius:10px;padding:10px}.dana label{margin-top:0}.dana small{display:block}
+    .meter{height:8px;margin:6px 0;border-radius:9px;background:var(--line);overflow:hidden}.meter span{display:block;height:100%;background:var(--link)}
+    .lebih .meter span{background:#dc2626}.lebih .sisa{color:#dc2626;font-weight:700}
+    #isi button{margin-top:4px}
+    body.tanpa-pratinjau main{grid-template-columns:minmax(0,1fr);max-width:1100px;margin:auto}body.tanpa-pratinjau #pratinjauKotak{display:none}
+    @media(max-width:1100px){#lebar{display:none}body.tanpa-pratinjau.mode-pratinjau #pratinjauKotak{display:block}}
+    @media(max-width:700px){main{padding:8px}.panel{padding:12px}.bar{position:static;padding:8px}.bar button{flex:1 1 40%}#final{margin-left:0}#status{flex-basis:100%}main input,select{font-size:16px}}
+    #nav{flex-basis:100%}.alat{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.alat input{flex:1 1 200px;width:auto;padding:7px}
+    #isiNav{display:flex;flex-direction:column;gap:4px;max-height:40vh;overflow:auto;margin-top:8px}#isiNav button{text-align:left;flex:none}
+    #tema{min-height:34px;padding:4px 10px;background:transparent;color:#fff}
+    @media(max-width:700px){#nav button{flex:none}}
+    .bar select{width:auto;padding:6px}#sesi,#bidang,#arsip{flex-basis:100%}#sesi{color:#dc2626;font-weight:700}#sesi a{color:var(--link)}
+    #isiBidang,#isiArsip{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto;margin-top:8px}#isiArsip button{text-align:left;flex:none}
+    /* menu bar sebaris, pratinjau selalu di bawah bar */
+    #nav,#bidang,#arsip{flex-basis:auto;margin-right:16px}#nav[open],#bidang[open],#arsip[open]{flex-basis:100%}
+    #isi details{scroll-margin-top:calc(var(--bar,140px) + 8px)}
+    @media(min-width:1101px){
+      body:not(.tanpa-pratinjau) #pratinjauKotak{display:flex;flex-direction:column;gap:6px;top:calc(var(--bar,70px) + 8px);height:calc(100vh - var(--bar,70px) - 16px)}
+      #tab{flex:none;flex-wrap:wrap;max-height:104px;overflow-y:auto}#lembar{flex:1;min-height:0;height:auto}
+    }
   </style>
 </head>
 <body>
-  <header class="atas"><div><strong>Kertas Kerja APBDes</strong><small>Desa Motabang</small></div><a href="pilih.html">Portal</a></header>
+  <header class="atas"><div><strong>Kertas Kerja APBDes</strong><small>Desa Motabang</small></div><button type="button" id="tema">Mode</button><a href="pilih.html">Portal</a></header>
   <div class="bar">
-    <label>Tahun <input id="tahun" type="number" value="2027"></label><span id="status"></span>
-    <button id="lihat">Form / Pratinjau</button><button id="draf" title="Ctrl+S">Simpan draft</button><button id="final">Finalisasi</button><button id="ekspor" class="utama">Ekspor Excel</button>
+    <label>Tahun <input id="tahun" type="number" value="2027"></label><label>Jenis <select id="jenis"><option value="murni">Murni</option><option value="perubahan">Perubahan</option></select></label><span id="status"></span>
+    <button id="salin" hidden></button>
+    <button id="lihat">Form / Pratinjau</button><button id="lebar">Sembunyikan pratinjau</button><button id="draf" title="Ctrl+S">Simpan draft</button><button id="final">Finalisasi</button><button id="ekspor" class="utama">Ekspor Excel</button>
     <p id="pesan" role="status"></p>
     <div id="pulih" hidden><span id="waktuCadangan"></span> <button id="pakai">Pulihkan</button> <button id="buang">Buang</button></div>
+    <details id="nav" hidden><summary id="jumlahKegiatan"></summary>
+      <div class="alat"><input id="cari" type="search" placeholder="Cari nama, kode, atau sumber dana" aria-label="Cari kegiatan"><button type="button" id="bukaSemua">Buka semua</button><button type="button" id="tutupSemua">Tutup semua</button></div>
+      <div id="isiNav"></div></details>
+    <p id="sesi" role="alert" hidden><span id="teksSesi"></span> <a href="login.html" target="_blank">login ulang di tab baru</a></p>
+    <details id="bidang" hidden><summary>Ringkasan per bidang</summary><div id="isiBidang"></div></details>
+    <details id="arsip" hidden><summary>Riwayat simpan</summary><div id="isiArsip"></div></details>
     <details id="masalah" hidden><summary id="jumlahMasalah"></summary><div id="isiMasalah"></div></details>
   </div>
   <main>
@@ -46,6 +82,9 @@
   <div id="urung" role="status" hidden><span id="teksUrung"></span> <button id="urungkan">Urungkan</button> <button id="tutupUrung">Tutup</button></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="js/apbdes-excel.js?v=5"></script>
-  <script src="js/apbdes.js?v=5"></script>
+  <script src="js/apbdes.js?v=8"></script>
+  <script>
+    new ResizeObserver(() => document.documentElement.style.setProperty("--bar", document.querySelector(".bar").offsetHeight + "px")).observe(document.querySelector(".bar"));
+  </script>
 </body>
 </html>

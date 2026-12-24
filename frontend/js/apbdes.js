@@ -15,8 +15,14 @@ const awalData = () => ({
   ttd: { tempat: "Motabang,    Januari 2027", kiriJabatan: "Sangadi Motabang", kiriNama: "Ismael Dilapanga", kananJabatan: "Kaur ................", kananNama: "……………………………" },
 });
 
+// Dibaca ulang supaya login di tab lain langsung terpakai
+const sesi = () => { try { return JSON.parse(localStorage.getItem("userLogin")) || user; } catch { return user; } };
+let versi = null, menyimpan = false;
+const alamat = (tahun, sisa = "", jenis = $("jenis").value) => `/apbdes/${tahun}${sisa}?jenis=${jenis}`;
+const judulTahun = () => $("tahun").value + ($("jenis").value === "perubahan" ? " (PERUBAHAN)" : "");
+
 async function api(path, method = "GET", body) {
-  const res = await fetch(API + path, { method, headers: { Authorization: `Bearer ${user.token}`, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+  const res = await fetch(API + path, { method, headers: { Authorization: `Bearer ${sesi().token}`, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
   if (res.status === 401) location.replace("login.html");
   const hasil = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(hasil.message || `Server menolak (${res.status})`);
@@ -56,6 +62,8 @@ const hidup = (fn) => { const s = el("strong"); perbarui.push(() => (s.textConte
 
 function gambar() {
   const gulung = scrollY;
+  const bisaFokus = () => [...$("isi").querySelectorAll("input,select,button,summary")];
+  const posisi = bisaFokus().indexOf(document.activeElement);
   perbarui = [];
   const nama = { ADD: "Pagu ADD", DD: "Pagu Dana Desa", DBH: "Pagu DBH", SA: "SILPA ADD", SD: "SILPA DD", SDBH: "SILPA DBH" };
   const bagian = [panel("1. Pagu anggaran (wajib, isi 0 bila tidak ada)", [
@@ -63,12 +71,23 @@ function gambar() {
       const i = isian(d.pagu, k, { type: "number", min: 0 });
       const lengkap = paguLengkap();
       i.onchange = () => { if (lengkap !== paguLengkap()) gambar(); };
-      return el("div", [label(nama[k], i), el("small", [hidup(() => {
+      const hitung = () => {
+        const pagu = Number(d.pagu[k]) || 0;
         const pakai = d.sheets.filter((s) => s.sumber === k).reduce((a, s) => a + jumlahSheet(s), 0);
-        const sisa = (Number(d.pagu[k]) || 0) - pakai;
-        return `${rp(d.pagu[k])} · terpakai ${rp(pakai)} · ${sisa < 0 ? "⚠ LEBIH " : "sisa "}${rp(Math.abs(sisa))}`;
-      })])], { className: k });
-    }), { className: "grid" }),
+        return { pagu, pakai, sisa: pagu - pakai };
+      };
+      const bar = el("span");
+      const kotak = el("div", [label(nama[k], i), el("strong", hidup(() => rp(d.pagu[k]))), el("div", bar, { className: "meter" }),
+        el("small", ["Terpakai ", hidup(() => rp(hitung().pakai))]),
+        el("small", hidup(() => { const { sisa } = hitung(); return `${sisa < 0 ? "⚠ Lebih " : "Sisa "}${rp(Math.abs(sisa))}`; }), { className: "sisa" })],
+        { className: `dana ${k}` });
+      perbarui.push(() => {
+        const { pagu, pakai, sisa } = hitung();
+        bar.style.width = `${Math.min(100, pagu > 0 ? (pakai / pagu) * 100 : pakai > 0 ? 100 : 0)}%`;
+        kotak.classList.toggle("lebih", sisa < 0);
+      });
+      return kotak;
+    }), { className: "grid pagu" }),
     el("p", ["Total pendapatan: ", hidup(() => rp(totalPagu(d)))]),
     el("h3", "Hitung-hitungan (masuk ke sheet Pagu)"),
     ...d.hitung.map((h, n) => {
@@ -107,6 +126,7 @@ function gambar() {
   $("isi").disabled = final || !!tertunda;
   $("draf").disabled = $("final").disabled = final || !!tertunda;
   ringkas();
+  if (posisi >= 0) bisaFokus()[posisi]?.focus({ preventScroll: true });
   scrollTo(0, gulung);
   jadwal();
 }
@@ -126,17 +146,18 @@ function kartu(s, n) {
   const x = kode.kegiatan.find((y) => y.kode === k);
   const rek = kode.rekening.filter((y) => y.kode.startsWith("5 ") && y.tingkat === 4).map((y) => [y.kode, `${titik(y.kode)} ${y.nama}`]);
   const isiRab = s.luar
-    ? [label("Total dari RAB luar (Rp)", isian(s, "total", { type: "number" }))]
+    ? [label("Total dari RAB luar (Rp)", isian(s, "total", { type: "number" })), el("small", hidup(() => rp(s.total)))]
     : [el("div", el("table", [
         el("tr", ["Kode belanja", "Uraian", "Orang/unit", "Volume", "Satuan", "Harga satuan", "Jumlah", ""].map((t) => el("th", t))),
         ...s.baris.map((r, m) => el("tr", [cariRek(r, rek), isian(r, "uraian"),
           isian(r, "orang", { type: "number", min: 1, placeholder: "1" }), isian(r, "vol", { type: "number", size: 5 }), isian(r, "sat", { size: 8 }), isian(r, "harga", { type: "number" }),
           hidup(() => rp((Number(r.vol) || 0) * (Number(r.harga) || 0) * pengali(r))),
-          el("span", [tombol("Salin", () => { s.baris.splice(m + 1, 0, { ...r }); berubah = true; gambar(); }), tombol("Hapus", () => hapus(s.baris, m, "Baris belanja"))])].map((c) => el("td", c)))),
+          el("span", [tombol("Salin", () => { s.baris.splice(m + 1, 0, { ...r }); berubah = true; gambar(); }), tombol("Hapus", () => hapus(s.baris, m, "Baris belanja"))])].map((c, j) => el("td", j === 5 ? [c, el("small", hidup(() => rp(r.harga)))] : c, { className: `k${j}` })))),
       ]), { className: "gulir" }),
       tombol("+ Tambah baris belanja", () => { s.baris.push({ rek: "", uraian: "", vol: "", sat: "", harga: "" }); berubah = true; gambar(); })];
   const luar = el("input", [], { type: "checkbox", checked: s.luar, onchange: () => { s.luar = luar.checked; berubah = true; gambar(); } });
   const judul = el("span", [hidup(() => `${s.nama || "Kegiatan baru"} (${SUMBER[s.sumber][0]}) ${rp(jumlahSheet(s))}`)]);
+  isiRab[0].querySelectorAll?.("td").forEach((td) => (td.dataset.label = ["Kode belanja", "Uraian", "Orang/unit", "Volume", "Satuan", "Harga satuan", "Jumlah", ""][td.cellIndex ?? 0]));
   const p = panel(judul, [
     el("div", [
       label("Nama di Pagu dan nama sheet", isian(s, "nama", { maxLength: 60 })),
@@ -228,9 +249,127 @@ function daftarMasalah() {
   })));
 }
 
+// Daftar kegiatan: cari, lompat, buka/tutup semua
+function daftarKegiatan() {
+  const semua = d && paguLengkap() ? d.sheets : [];
+  const cari = $("cari").value.trim().toLowerCase();
+  const cocok = semua.filter((s) => `${s.nama} ${s.kegiatan} ${s.namaKegiatan} ${SUMBER[s.sumber][0]}`.toLowerCase().includes(cari));
+  $("nav").hidden = !semua.length;
+  $("jumlahKegiatan").textContent = `Daftar kegiatan (${semua.length})`;
+  $("isiNav").replaceChildren(...(cocok.length ? cocok.map((s) => {
+    const b = tombol(`${s.nama || "Kegiatan baru"} · ${SUMBER[s.sumber][0]} · ${rp(jumlahSheet(s))}`, () => {
+      const p = kartuDari.get(s);
+      if (!p) return;
+      document.body.classList.remove("mode-pratinjau");
+      $("nav").open = false;
+      p.open = true;
+      p.scrollIntoView();
+      p.querySelector("summary").focus({ preventScroll: true });
+      aktif = s;
+      jadwal();
+    });
+    b.className = s.sumber;
+    return b;
+  }) : [el("small", "Tidak ada kegiatan yang cocok.")]));
+}
+const aturSemua = (buka) => d?.sheets.forEach((s) => { const p = kartuDari.get(s); if (p) p.open = buka; });
+$("cari").oninput = daftarKegiatan;
+$("bukaSemua").onclick = () => aturSemua(true);
+$("tutupSemua").onclick = () => aturSemua(false);
+
+// Scroll mouse tidak boleh mengubah angka
+document.addEventListener("wheel", (e) => { if (e.target.type === "number" && e.target === document.activeElement) e.target.blur(); }, { passive: true });
+
+// Salin dari tahun sebelumnya, hanya ditawarkan bila tahun ini masih kosong
+let lama = null;
+async function cekTahunLalu(tahun) {
+  try {
+    const h = await api(`/apbdes/${tahun - 1}`);
+    if ($("tahun").value !== String(tahun) || !h.data) return;
+    lama = h.data;
+    $("salin").textContent = `Salin dari ${tahun - 1}`;
+    $("salin").hidden = false;
+  } catch {}
+}
+$("salin").onclick = () => {
+  const tahun = Number($("tahun").value);
+  if (!lama || final || tertunda) return pesan(tertunda ? "Pulihkan atau buang cadangan dulu." : "");
+  if (!confirm(`Salin data ${tahun - 1} sebagai draft ${tahun}? Isian di layar akan diganti. Periksa lagi pagu dan SILPA.`)) return;
+  d = normal(structuredClone(lama));
+  d.ttd.tempat = d.ttd.tempat.replaceAll(String(tahun - 1), String(tahun));
+  riwayat.length = 0;
+  $("urung").hidden = true;
+  berubah = true;
+  aktif = null;
+  $("salin").hidden = true;
+  gambar();
+  pesan("Sudah disalin. Cek dulu, lalu Simpan draft.");
+};
+
+// Mode gelap / terang
+function aturTema(tema) {
+  document.documentElement.dataset.theme = tema;
+  $("tema").textContent = tema === "dark" ? "☀ Terang" : "🌙 Gelap";
+}
+$("tema").onclick = () => {
+  const tema = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  aturTema(tema);
+  try { localStorage.setItem("desa_motabang_theme", tema); } catch {}
+};
+aturTema(document.documentElement.dataset.theme);
+
+// Riwayat simpan: versi sebelum ditimpa
+$("arsip").ontoggle = async () => {
+  if (!$("arsip").open) return;
+  const wadah = $("isiArsip"), tahun = $("tahun").value, jenis = $("jenis").value;
+  wadah.textContent = "Memuat…";
+  try {
+    const daftar = await api(alamat(tahun, "/riwayat"));
+    wadah.replaceChildren(...(daftar.length ? daftar.map((v) => tombol(`Versi ${new Date(v.waktu).toLocaleString("id-ID")}`, async () => {
+      if (final || tertunda) return pesan(final ? "Sudah final, tidak bisa dipulihkan." : "Pulihkan atau buang cadangan dulu.");
+      if (!confirm("Tampilkan versi ini? Isian di layar diganti dan baru tersimpan setelah Simpan draft.")) return;
+      try {
+        const h = await api(alamat(tahun, `/riwayat/${v.id}`));
+        if ($("tahun").value !== tahun || $("jenis").value !== jenis) return;
+        d = normal(h.data);
+        riwayat.length = 0;
+        $("urung").hidden = true;
+        berubah = true;
+        aktif = null;
+        $("arsip").open = false;
+        gambar();
+      } catch (e) { pesan(e.message); }
+    })) : [el("small", "Belum ada versi sebelumnya.")]));
+  } catch (e) { wadah.textContent = e.message; }
+};
+
+// Total anggaran per bidang
+function ringkasanBidang() {
+  const jumlah = {};
+  d.sheets.forEach((s) => { const k = s.kegiatan.split(" ")[0]; jumlah[k] = (jumlah[k] || 0) + jumlahSheet(s); });
+  const total = Object.values(jumlah).reduce((a, b) => a + b, 0);
+  $("bidang").hidden = !total;
+  $("isiBidang").replaceChildren(...Object.keys(jumlah).sort().map((k) => {
+    const persen = total ? (jumlah[k] / total) * 100 : 0, isi = el("span");
+    isi.style.width = `${persen}%`;
+    const nama = k ? `${k}. ${(kode.kegiatan.find((x) => x.kode === k)?.nama || "").replace(/\*+/g, "")}` : "Belum pilih bidang";
+    return el("div", [el("small", `${nama}: ${rp(jumlah[k])} (${angka(Math.round(persen * 10) / 10)}%)`), el("div", isi, { className: "meter" })]);
+  }), el("strong", `Total belanja ${rp(total)}`));
+}
+
+// Peringatan sebelum sesi login habis
+function cekSesi() {
+  let sisa = Infinity;
+  try { sisa = JSON.parse(atob(sesi().token.split(".")[0].replace(/-/g, "+").replace(/_/g, "/"))).exp - Date.now() / 1000; } catch {}
+  $("sesi").hidden = !(sisa < 600);
+  $("teksSesi").textContent = sisa > 0 ? `Sesi habis ${Math.ceil(sisa / 60)} menit lagi. Simpan draft, lalu` : "Sesi sudah habis.";
+}
+setInterval(cekSesi, 30000);
+cekSesi();
+
 // Cadangan di browser ini, dipisah per tahun
 let tertunda = null;
-const kunciCadangan = () => `apbdes_cadangan_${tahunLama}`;
+const kunciCadangan = () => `apbdes_cadangan_${tahunLama}${jenisLama === "perubahan" ? "_perubahan" : ""}`;
 function cadangkan() {
   if (!berubah || final || tertunda) return;
   try { localStorage.setItem(kunciCadangan(), JSON.stringify({ waktu: Date.now(), data: d })); }
@@ -259,26 +398,32 @@ $("pakai").onclick = () => pilihCadangan(true);
 $("buang").onclick = () => pilihCadangan(false);
 
 async function simpan(kunci) {
+  if (!d || menyimpan) return;
   if (kunci && masalah().length) { $("masalah").open = true; daftarMasalah(); return pesan("Belum bisa difinalisasi. Cek daftar di bawah."); }
   if (kunci && !confirm("Setelah finalisasi, kertas kerja tidak bisa diubah. Lanjutkan?")) return;
   try {
-    await api(`/apbdes/${$("tahun").value}`, "PUT", { data: d, final: kunci });
+    menyimpan = true;
+    ({ versi } = await api(alamat($("tahun").value), "PUT", { data: d, final: kunci, dasar: versi }));
+    $("arsip").open = false;
     berubah = false;
+    $("salin").hidden = true;
     hapusCadangan();
     final = kunci;
     gambar();
     jadwal();
     pesan(kunci ? "Difinalisasi dan dikunci." : "Draft tersimpan.");
   } catch (e) { pesan(e.message); }
+  finally { menyimpan = false; }
 }
 $("draf").onclick = () => simpan(false);
 $("final").onclick = () => simpan(true);
 $("ekspor").onclick = async () => {
+  if (!d) return;
   const m = masalah().find((x) => x.ekspor);
   if (m) return pesan(m.teks);
   try {
-    const isi = await buatExcel(ExcelJS, d, $("tahun").value, kode).xlsx.writeBuffer();
-    const a = el("a", [], { href: URL.createObjectURL(new Blob([isi])), download: `KERTAS KERJA APBDES DESA MOTABANG ${$("tahun").value}.xlsx` });
+    const isi = await buatExcel(ExcelJS, d, judulTahun(), kode).xlsx.writeBuffer();
+    const a = el("a", [], { href: URL.createObjectURL(new Blob([isi])), download: `KERTAS KERJA APBDES DESA MOTABANG ${judulTahun()}.xlsx` });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   } catch (e) { console.error(e); pesan(`Ekspor gagal: ${e.message}`); }
@@ -288,13 +433,24 @@ async function muat() {
   $("isi").replaceChildren();
   d = null;
   tertunda = null;
-  $("pulih").hidden = $("masalah").hidden = true;
+  $("pulih").hidden = $("masalah").hidden = $("nav").hidden = $("salin").hidden = true;
+  $("cari").value = "";
+  lama = null;
+  $("arsip").open = false;
+  $("arsip").hidden = $("bidang").hidden = true;
   $("lembar").replaceChildren();
   $("tab").replaceChildren();
   try {
     kode ||= await api("/apbdes/kode");
-    const h = await api(`/apbdes/${$("tahun").value}`);
-    d = normal(h.data || awalData());
+    const h = await api(alamat($("tahun").value));
+    let awal = h.data;
+    if (!awal && $("jenis").value === "perubahan") {
+      const murni = await api(alamat($("tahun").value, "", "murni"));
+      if (!murni.final) { $("draf").disabled = $("final").disabled = true; return pesan("APBDes Perubahan dibuka setelah APBDes murni tahun ini difinalisasi."); }
+      awal = structuredClone(murni.data);
+    }
+    versi = h.versi;
+    d = normal(awal || awalData());
     riwayat.length = 0;
     $("urung").hidden = true;
     final = h.final;
@@ -303,12 +459,15 @@ async function muat() {
     cekCadangan();
     gambar();
     pesan(final ? "Sudah final (terkunci). Hanya bisa diekspor." : "");
+    if (!h.data && !final && $("jenis").value === "murni") cekTahunLalu(Number($("tahun").value));
   } catch (e) { pesan(e.message); }
 }
-let tahunLama = $("tahun").value;
-$("tahun").onchange = () => {
-  if (berubah && !confirm("Perubahan belum disimpan. Pindah tahun?")) return ($("tahun").value = tahunLama);
+let tahunLama = $("tahun").value, jenisLama = $("jenis").value;
+$("tahun").onchange = $("jenis").onchange = () => {
+  if (berubah && !confirm("Perubahan belum disimpan. Pindah?")) { $("tahun").value = tahunLama; $("jenis").value = jenisLama; return; }
   tahunLama = $("tahun").value;
+  jenisLama = $("jenis").value;
+  berubah = false;
   muat();
 };
 window.onbeforeunload = () => (berubah ? true : undefined);
@@ -321,12 +480,16 @@ const bacaAngka = (t) => { const n = Number(t.replace(/rp|\s|%|\./gi, "").replac
 const ANGKA = ["ADD", "DD", "DBH", "SA", "SD", "SDBH", "nilai", "vol", "harga", "total"];
 
 function pratinjau() {
+  $("status").dataset.keadaan = final ? "final" : berubah ? "belum" : "aman";
   $("status").textContent = final ? "Final, terkunci" : berubah ? "● Belum disimpan" : "Tersimpan";
   if (!d || !kode) return;
   daftarMasalah();
+  daftarKegiatan();
+  ringkasanBidang();
+  $("arsip").hidden = false;
   cadangkan();
   const fokus = document.activeElement?.dataset?.a;
-  const wb = buatExcel(ExcelJS, d, $("tahun").value, kode);
+  const wb = buatExcel(ExcelJS, d, judulTahun(), kode);
   const urut = Object.keys(SUMBER).flatMap((k) => d.sheets.filter((s) => s.sumber === k));
   const no = urut.indexOf(aktif) + 1;
   const ws = wb.worksheets[no];
@@ -380,5 +543,12 @@ document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (!final && !tertunda && d) simpan(false); }
 });
 $("lihat").onclick = () => document.body.classList.toggle("mode-pratinjau");
+function aturPratinjau(sembunyi) {
+  document.body.classList.toggle("tanpa-pratinjau", sembunyi);
+  $("lebar").textContent = sembunyi ? "Tampilkan pratinjau" : "Sembunyikan pratinjau";
+  try { localStorage.setItem("apbdes_tanpa_pratinjau", sembunyi ? "1" : ""); } catch {}
+}
+$("lebar").onclick = () => aturPratinjau(!document.body.classList.contains("tanpa-pratinjau"));
+try { aturPratinjau(localStorage.getItem("apbdes_tanpa_pratinjau") === "1"); } catch {}
 
 muat();
