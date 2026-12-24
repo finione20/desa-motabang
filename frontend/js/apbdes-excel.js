@@ -1,9 +1,14 @@
 // Sumber dana: urutan sheet dan warna mengikuti kertas kerja desa
-const SUMBER = { ADD: ["ADD", "FFFFFF00"], DD: ["DD", "FFA6714E"], DBH: ["DBH", "FFFF5050"], SA: ["SILPA ADD", "FF00B050"], SD: ["SILPA DD", "FF0070C0"], SDBH: ["SILPA DBH", "FFB19CD9"] };
+const SUMBER = { ADD: ["ADD", "FFFFFF00"], DD: ["DD", "FFA6714E"], DBH: ["DBH", "FFFF5050"], SA: ["SILPA ADD", "FF00B050"], SD: ["SILPA DD", "FF0070C0"], SDBH: ["SILPA DBH", "FFB19CD9"], PAD: ["PADes", "FFF4B183"], BK: ["Bantuan Keuangan", "FF9DC3E6"], LAIN: ["Pendapatan Lain", "FFD9D9D9"] };
+const KELUAR = { modal: "Penyertaan modal desa", cadangan: "Pembentukan dana cadangan" };
+const totalKeluar = (d) => Object.keys(KELUAR).reduce((a, k) => a + (Number(d.keluar?.[k]) || 0), 0);
 const OPERASI = { persen: "%", tambah: "+", kurang: "−", kali: "×", bagi: "÷" };
 // Lengkapi data lama agar cocok dengan bentuk baru
 function normal(d) {
   d.pagu.SDBH ??= d.sheets.length || Object.values(d.pagu).some((v) => v !== "") ? "0" : "";
+  ["PAD", "BK", "LAIN"].forEach((k) => (d.pagu[k] ??= "0"));
+  d.keluar ??= { modal: "0", cadangan: "0" };
+  d.batas ??= { persen: "30", kode: "1 1 01, 1 1 02, 1 1 05, 1 1 06" };
   d.hitung.forEach((h) => {
     h.id ||= Math.random().toString(36).slice(2, 9);
     h.op ||= "persen";
@@ -29,7 +34,67 @@ const totalPagu = (d) => Object.keys(SUMBER).reduce((a, k) => a + (Number(d.pagu
 const dasarNilai = (d, k) => k === "TOTAL" ? totalPagu(d) : Number(d.pagu[k]) || 0;
 const titik = (kode) => kode.replace(/ /g, ".");
 
-function buatExcel(ExcelJS, d, tahun, kode) {
+// Pemeriksaan sebelum finalisasi, dipakai browser dan server.
+// ekspor: true berarti Excel juga belum bisa dibuat; sheet: urutan kegiatan yang bermasalah
+function periksa(d) {
+  if (Object.keys(SUMBER).some((k) => (d.pagu[k] ?? "") === "")) return [{ teks: "Pagu belum lengkap (isi 0 bila tidak ada).", ekspor: true }];
+  const hasil = [], kosong = (v) => !String(v ?? "").trim(), nol = (v) => !(Number(v) > 0);
+  if (!d.sheets.length) hasil.push({ teks: "Belum ada kegiatan. Tambahkan minimal satu kegiatan." });
+  Object.entries(SUMBER).forEach(([k, [nama]]) => {
+    const lebih = d.sheets.filter((s) => s.sumber === k).reduce((a, s) => a + jumlahSheet(s), 0) - (Number(d.pagu[k]) || 0);
+    if (lebih > 0.005) hasil.push({ teks: `${nama} melebihi pagu Rp ${lebih.toLocaleString("id-ID")}.`, sheet: d.sheets.findIndex((s) => s.sumber === k) });
+  });
+  const semuaBelanja = d.sheets.reduce((a, s) => a + jumlahSheet(s), 0) + totalKeluar(d);
+  if (semuaBelanja - totalPagu(d) > 0.005) hasil.push({ teks: `Belanja dan pengeluaran pembiayaan melebihi dana tersedia Rp ${(semuaBelanja - totalPagu(d)).toLocaleString("id-ID")}.` });
+  d.sheets.forEach((s, n) => {
+    const judul = s.nama || `Kegiatan ke-${n + 1}`;
+    const tambah = (daftar, teks, ekspor) => daftar.length && hasil.push({ teks: `${teks}: lengkapi ${daftar.join(", ")}.`, sheet: n, ekspor });
+    if (!SUMBER[s.sumber]) hasil.push({ teks: `${judul}: sumber dana tidak dikenal.`, sheet: n, ekspor: true });
+    tambah([kosong(s.nama) && "nama", kosong(s.kegiatan) && "kegiatan", !s.luar && s.baris.some((b) => !b.rek) && "kode belanja"].filter(Boolean), judul, true);
+    if (s.luar) return tambah(nol(s.total) ? ["total RAB luar (lebih dari 0)"] : [], judul);
+    if (!s.baris.length) hasil.push({ teks: `${judul}: belum ada baris belanja.`, sheet: n });
+    s.baris.forEach((b, i) => tambah([kosong(b.uraian) && "uraian", nol(b.vol) && "volume", kosong(b.sat) && "satuan", nol(b.harga) && "harga satuan"].filter(Boolean), `${judul}, baris ${i + 1}`));
+  });
+  return hasil;
+}
+
+// Peringatan batas persentase belanja (tidak menghalangi finalisasi)
+function cekBatas(d) {
+  const daftar = d.batas.kode.split(",").map((k) => k.trim()), total = d.sheets.reduce((a, s) => a + jumlahSheet(s), 0);
+  const pakai = d.sheets.filter((s) => daftar.includes(s.kegiatan)).reduce((a, s) => a + jumlahSheet(s), 0);
+  const persen = total ? (pakai / total) * 100 : 0;
+  return { persen, lewat: persen > Number(d.batas.persen) + 0.005 };
+}
+// Rekap pendapatan, belanja, pembiayaan. semula = data APBDes murni (untuk Perubahan)
+function rekap(d, kode, semula) {
+  const susun = (x) => {
+    const m = new Map(), p = (k) => Number(x.pagu[k]) || 0, jml = (a) => a.reduce((t, k) => t + p(k), 0);
+    const isi = (kunci, uraian, nilai, tebal) => m.set(kunci, { uraian, tebal, nilai: (m.get(kunci)?.nilai || 0) + nilai });
+    const belanja = x.sheets.reduce((a, s) => a + jumlahSheet(s), 0), dapat = jml(["PAD", "DD", "ADD", "DBH", "BK", "LAIN"]), silpa = jml(["SA", "SD", "SDBH"]);
+    isi("A", "PENDAPATAN", dapat, true);
+    [["PAD", "Pendapatan Asli Desa"], ["DD", "Dana Desa"], ["DBH", "Bagi Hasil Pajak dan Retribusi"], ["ADD", "Alokasi Dana Desa"], ["BK", "Bantuan Keuangan"], ["LAIN", "Pendapatan Lain-lain"]].forEach(([k, n], i) => isi(`A${i}`, n, p(k)));
+    isi("B", "BELANJA", belanja, true);
+    x.sheets.forEach((s) => {
+      const b = s.kegiatan.split(" ")[0], nama = kode.kegiatan.find((y) => y.kode === b)?.nama.replace(/\*+/g, "") || "Belum pilih bidang";
+      isi(`B${b}`, nama, jumlahSheet(s), true);
+      isi(`B${b}/${s.kegiatan} ${s.namaKegiatan}`, `${titik(s.kegiatan)} ${s.namaKegiatan || s.nama}`, jumlahSheet(s));
+    });
+    isi("C", "SURPLUS / (DEFISIT)", dapat - belanja, true);
+    isi("D", "PEMBIAYAAN", 0, true);
+    isi("D1", "Penerimaan: SILPA", silpa);
+    Object.entries(KELUAR).forEach(([k, n]) => isi(`D2${k}`, `Pengeluaran: ${n}`, Number(x.keluar?.[k]) || 0));
+    isi("E", "PEMBIAYAAN NETTO", silpa - totalKeluar(x), true);
+    isi("F", "SISA LEBIH / (KURANG) ANGGARAN", dapat - belanja + silpa - totalKeluar(x), true);
+    return m;
+  };
+  const baru = susun(d), lama = semula && susun(semula);
+  return [...new Set([...baru.keys(), ...(lama?.keys() || [])])].sort((a, b) => a.localeCompare(b, "id", { numeric: true })).map((k) => {
+    const r = baru.get(k) || lama.get(k), menjadi = baru.get(k)?.nilai || 0, awal = lama?.get(k)?.nilai || 0;
+    return { kunci: k, uraian: r.uraian, tebal: r.tebal, kosong: k === "D", angka: lama ? [awal, menjadi, menjadi - awal] : [menjadi] };
+  });
+}
+
+function buatExcel(ExcelJS, d, tahun, kode, semula) {
   const wb = new ExcelJS.Workbook();
   const RP = '"Rp" #,##0.00;-"Rp" #,##0.00;"Rp" -';
   const garis = Object.fromEntries(["top", "left", "bottom", "right"].map((k) => [k, { style: "thin" }]));
@@ -51,7 +116,7 @@ function buatExcel(ExcelJS, d, tahun, kode) {
   pagu.huruf = "Calibri";
   [3, 39, 21.1, 29.3, 17.7].forEach((w, i) => (pagu.getColumn(i + 1).width = w));
   tulis(pagu, "B1", `RENCANA ANGGARAN BIAYA (RAB) DESA MOTABANG T.A ${tahun}`, { tebal: true });
-  const masuk = [["Dana Desa", "DD"], ["Alokasi Dana Desa", "ADD"], ["Dana Bagi Hasil", "DBH"], ["SILPA ADD", "SA"], ["SILPA DD", "SD"], ["SILPA DBH", "SDBH"]];
+  const masuk = [["Dana Desa", "DD"], ["Alokasi Dana Desa", "ADD"], ["Dana Bagi Hasil", "DBH"], ["SILPA ADD", "SA"], ["SILPA DD", "SD"], ["SILPA DBH", "SDBH"], ["PADes", "PAD"], ["Bantuan Keuangan", "BK"], ["Pendapatan Lain", "LAIN"]];
   const selPagu = {};
   masuk.forEach(([n, k], i) => {
     const r = 4 + i;
@@ -59,11 +124,11 @@ function buatExcel(ExcelJS, d, tahun, kode) {
     tulis(pagu, `B${r}`, n, { warna: "FF00B0F0", garis: true });
     tulis(pagu, `C${r}`, Number(d.pagu[k]) || 0, { rp: true, warna: "FF00B0F0", garis: true, ubah: [d.pagu, k] });
   });
-  selPagu.TOTAL = "C10";
-  tulis(pagu, "B10", "Jumlah", { tebal: true, warna: "FF00B0F0", garis: true });
-  tulis(pagu, "C10", rumus("SUM(C4:C9)", totalPagu(d)), { tebal: true, rp: true, warna: "FF00B0F0", garis: true });
+  selPagu.TOTAL = "C13";
+  tulis(pagu, "B13", "Jumlah", { tebal: true, warna: "FF00B0F0", garis: true });
+  tulis(pagu, "C13", rumus("SUM(C4:C12)", totalPagu(d)), { tebal: true, rp: true, warna: "FF00B0F0", garis: true });
 
-  let r = 12;
+  let r = 15;
   const hasil = hasilHitung(d), selHasil = {}, dijumlah = [];
   const sel = (k, angka) => k === "ANGKA" ? String(Number(angka) || 0) : k?.startsWith("H:") ? selHasil[k.slice(2)] || "0" : selPagu[k] || "0";
   const nama = (k, angka) => k === "ANGKA" ? (Number(angka) || 0).toLocaleString("id-ID") : k?.startsWith("H:") ? d.hitung.find((x) => x.id === k.slice(2))?.ket || "hasil hitungan" : k === "TOTAL" ? "total pendapatan" : SUMBER[k]?.[0] || "-";
@@ -88,7 +153,7 @@ function buatExcel(ExcelJS, d, tahun, kode) {
 
   // Satu sheet RAB per kegiatan, urut ADD, DD, DBH, SILPA
   r += 2;
-  const awal = r, dipakai = new Set(["pagu"]);
+  const awal = r, dipakai = new Set(["pagu", "rekap apbdes"]);
   const urut = Object.keys(SUMBER).flatMap((k) => d.sheets.filter((s) => s.sumber === k));
   urut.forEach((s) => {
     const dasar = (s.nama || "RAB").replace(/[\\/?*:[\]']/g, " ").trim().slice(0, 27) || "RAB";
@@ -176,6 +241,16 @@ function buatExcel(ExcelJS, d, tahun, kode) {
     });
     return total;
   }
+  const rk = wb.addWorksheet("Rekap APBDes", { pageSetup: setup });
+  rk.huruf = "Tahoma";
+  const judul = semula ? ["Semula (Rp)", "Menjadi (Rp)", "Selisih (Rp)"] : ["Jumlah (Rp)"];
+  [55, ...judul.map(() => 18)].forEach((w, i) => (rk.getColumn(i + 1).width = w));
+  tulis(rk, "A1", `REKAPITULASI APBDES DESA MOTABANG T.A ${tahun}`, { tebal: true });
+  ["Uraian", ...judul].forEach((t, i) => tulis(rk, `${"ABCD"[i]}3`, t, { tebal: true, garis: true }));
+  rekap(d, kode, semula).forEach((b, n) => {
+    tulis(rk, `A${n + 4}`, b.uraian, { tebal: b.tebal, garis: true, bungkus: true });
+    b.angka.forEach((v, i) => tulis(rk, `${"BCD"[i]}${n + 4}`, b.kosong ? "" : v, { tebal: b.tebal, garis: true, rp: "#,##0;(#,##0);0" }));
+  });
   return wb;
 }
-if (typeof module !== "undefined") module.exports = { buatExcel };
+if (typeof module !== "undefined") module.exports = { buatExcel, periksa, rekap, cekBatas, normal };

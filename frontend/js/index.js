@@ -50,6 +50,9 @@ function aturJam(data) {
   const menit = wita.getHours() * 60 + wita.getMinutes();
   const buka = wita.getDay() % 6 !== 0 && !hari && menit >= j1 * 60 + +m1 && menit < j2 * 60 + +m2;
   $("buka").textContent = buka ? "Kantor sedang buka." : `Kantor sedang tutup${hari ? ` (${hari.slice(10).trim() || "hari libur"})` : ""}.`;
+  $("bukaHero").textContent = buka ? "Sedang buka" : "Sedang tutup";
+  $("bukaHero").className = buka ? "buka" : "tutup";
+  $("jamHero").textContent = `Senin–Jumat, ${j1}.${m1}–${j2}.${m2} WITA`;
   const tabel = document.createElement("table");
   [["Senin–Jumat", `${j1}.${m1}–${j2}.${m2}`], ["Sabtu, Minggu, hari besar", "Libur"]].forEach(([a, b]) => {
     const tr = tabel.insertRow();
@@ -294,3 +297,18 @@ if (new URLSearchParams(location.search).has("pratinjau")) {
     .then(tampilkan)
     .catch((error) => console.error("Gagal memuat konten:", error));
 }
+
+// Ringkasan APBDes: tampil hanya bila admin sudah menerbitkannya
+fetch(`${API_URL}/publik/apbdes`).then((r) => (r.ok ? r.json() : null)).then((a) => {
+  if (!a) return;
+  const bagian = $("anggaran");
+  bagian.querySelector("h2").textContent = `APBDes ${a.tahun}${a.jenis === "perubahan" ? " (Perubahan)" : ""}`;
+  bagian.querySelector("table").append(...a.baris.map((b) => {
+    const tr = document.createElement("tr");
+    if (b.tebal) tr.className = "t";
+    [b.uraian, b.jumlah === null ? "" : b.jumlah < 0 ? `(${rupiah(-b.jumlah)})` : rupiah(b.jumlah)].forEach((t) => (tr.insertCell().textContent = t));
+    return tr;
+  }));
+  bagian.hidden = false;
+  $("ubinAnggaran").hidden = false;
+}).catch(() => {});

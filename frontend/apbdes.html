@@ -30,7 +30,7 @@
     #lihat{display:none}
     #pulih,#masalah{flex-basis:100%}#isiMasalah{display:flex;flex-direction:column;gap:4px;max-height:35vh;overflow:auto;margin-top:6px}#isiMasalah button{text-align:left}
     #isi details{scroll-margin-top:140px}
-    @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}#lihat{display:block}#pratinjauKotak{display:none;position:static}.mode-pratinjau #pratinjauKotak{display:block}.mode-pratinjau #isi{display:none}}
+    @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}#lihat{display:block}#pratinjauKotak{display:none;position:static}.mode-pratinjau #pratinjauKotak{display:block}.mode-pratinjau #kiri{display:none}}
     #lembar td:not(.garis){white-space:nowrap;overflow-wrap:normal}
     .bar{box-shadow:0 2px 8px #0001}#status{font-weight:700}#status[data-keadaan=belum]{color:#b45309}#status[data-keadaan=aman]{color:#15803d}
     :root[data-theme=dark] #status[data-keadaan=belum]{color:#fbbf24}:root[data-theme=dark] #status[data-keadaan=aman]{color:#4ade80}
@@ -56,6 +56,29 @@
       body:not(.tanpa-pratinjau) #pratinjauKotak{display:flex;flex-direction:column;gap:6px;top:calc(var(--bar,70px) + 8px);height:calc(100vh - var(--bar,70px) - 16px)}
       #tab{flex:none;flex-wrap:wrap;max-height:104px;overflow-y:auto}#lembar{flex:1;min-height:0;height:auto}
     }
+    /* langkah pengisian */
+    #kiri{min-width:0}#panduan ol{margin:8px 0;padding-left:20px}#isi{border:0;padding:0;margin:0}#langkah{flex-basis:100%;display:flex;gap:6px}#langkah button{flex:1}
+    #langkah [aria-current=step]{border-color:var(--gold);border-width:2px;font-weight:700}
+    body:not([data-langkah="1"]) .l1,body:not([data-langkah="2"]) .l2,body:not([data-langkah="3"]) .l3,body:not([data-langkah="3"]) .periksa{display:none}
+    body.tanpa-data #langkah,body.tanpa-data .periksa,body.tanpa-data #pindah,body.tanpa-data #panduan{display:none}
+    #pindah{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}#mundur{margin-right:auto}#maju{margin-left:auto}
+    .periksa #final{margin:0 0 12px;width:100%}#masalah{flex-basis:auto}
+    #isi details.lanjutan{margin-top:12px}#bawah{display:none}
+    @media(max-width:700px){
+      #draf{display:none}#langkah button{flex:1 1 0;padding:6px 4px;font-size:.85rem}
+      #bawah{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:8;gap:10px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+      #statusBawah{flex:1;min-width:0;font-weight:700;font-size:.9rem}
+      body{padding-bottom:76px}#urung{bottom:84px}
+    }
+    .PAD{border-left:8px solid #f4b183}.BK{border-left:8px solid #9dc3e6}.LAIN{border-left:8px solid #bfbfbf}
+    #cetak{width:100%;margin-bottom:8px}.peringatan{color:#dc2626;font-weight:700}#lembarCetak{display:none}
+    #isiPublik{width:100%;border-collapse:collapse;margin-bottom:8px}#isiPublik td{padding:3px 4px;border-bottom:1px solid var(--line)}#isiPublik td+td{text-align:right;white-space:nowrap}#isiPublik .t{font-weight:700}
+    @media print{
+      @page{size:A4;margin:15mm}body{background:#fff;color:#000;padding:0}body>*{display:none!important}body>#lembarCetak{display:block!important;font-size:11pt}
+      #lembarCetak h2{font-size:13pt;text-align:center}#lembarCetak table{width:100%;border-collapse:collapse}
+      #lembarCetak th,#lembarCetak td{border:1px solid #000;padding:3px 6px;text-align:left;color:#000}#lembarCetak td.n{text-align:right}#lembarCetak tr.t{font-weight:700}
+      #lembarCetak .ttd{display:flex;justify-content:space-between;text-align:center;margin-top:28px;break-inside:avoid}#lembarCetak .nama{margin-top:64px;font-weight:700;text-decoration:underline}
+    }
   </style>
 </head>
 <body>
@@ -63,26 +86,45 @@
   <div class="bar">
     <label>Tahun <input id="tahun" type="number" value="2027"></label><label>Jenis <select id="jenis"><option value="murni">Murni</option><option value="perubahan">Perubahan</option></select></label><span id="status"></span>
     <button id="salin" hidden></button>
-    <button id="lihat">Form / Pratinjau</button><button id="lebar">Sembunyikan pratinjau</button><button id="draf" title="Ctrl+S">Simpan draft</button><button id="final">Finalisasi</button><button id="ekspor" class="utama">Ekspor Excel</button>
+    <button id="lihat">Form / Pratinjau</button><button id="lebar">Sembunyikan pratinjau</button><button id="draf" title="Ctrl+S">Simpan draft</button><button id="ekspor" class="utama">Ekspor Excel</button>
     <p id="pesan" role="status"></p>
+    <nav id="langkah" aria-label="Langkah pengisian"><button type="button" data-ke="1">1. Pagu</button><button type="button" data-ke="2">2. Kegiatan</button><button type="button" data-ke="3">3. Periksa &amp; Finalisasi <span id="lencana"></span></button></nav>
     <div id="pulih" hidden><span id="waktuCadangan"></span> <button id="pakai">Pulihkan</button> <button id="buang">Buang</button></div>
     <details id="nav" hidden><summary id="jumlahKegiatan"></summary>
       <div class="alat"><input id="cari" type="search" placeholder="Cari nama, kode, atau sumber dana" aria-label="Cari kegiatan"><button type="button" id="bukaSemua">Buka semua</button><button type="button" id="tutupSemua">Tutup semua</button></div>
       <div id="isiNav"></div></details>
     <p id="sesi" role="alert" hidden><span id="teksSesi"></span> <a href="login.html" target="_blank">login ulang di tab baru</a></p>
-    <details id="bidang" hidden><summary>Ringkasan per bidang</summary><div id="isiBidang"></div></details>
     <details id="arsip" hidden><summary>Riwayat simpan</summary><div id="isiArsip"></div></details>
-    <details id="masalah" hidden><summary id="jumlahMasalah"></summary><div id="isiMasalah"></div></details>
   </div>
   <main>
-    <fieldset id="isi"></fieldset>
+    <div id="kiri">
+      <details id="panduan" class="panel l1"><summary>Cara mengisi</summary>
+        <ol>
+          <li><b>Pagu:</b> isi dana tiap sumber. Tulis 0 bila tidak ada.</li>
+          <li><b>Kegiatan:</b> tambah kegiatan, pilih bidang, lalu isi baris belanja. Contoh: Kertas HVS, volume 20, satuan rim, harga 65.000.</li>
+          <li><b>Periksa:</b> bereskan daftar yang muncul, isi tanda tangan, lalu finalisasi.</li>
+        </ol>
+        <p>Tekan <b>Simpan draft</b> kapan saja. Setelah finalisasi, isian tidak bisa diubah.</p>
+      </details>
+      <div class="periksa">
+        <p id="lengkap" class="panel" hidden>Semua sudah lengkap. Periksa pratinjau sebelum finalisasi.</p>
+        <details id="masalah" class="panel" open hidden><summary id="jumlahMasalah"></summary><div id="isiMasalah"></div></details>
+        <details id="bidang" class="panel" open hidden><summary>Ringkasan per bidang</summary><div id="isiBidang"></div></details>
+      </div>
+      <fieldset id="isi"></fieldset>
+      <div class="periksa"><button type="button" id="cetak">Cetak / PDF rekap</button><button type="button" id="final">Finalisasi</button>
+        <div id="publik" class="panel" hidden><h3>Tampilan untuk warga</h3><p id="statusPublik" role="status"></p><table id="isiPublik"></table><button type="button" id="terbit"></button></div></div>
+      <div id="pindah"><button type="button" id="mundur">Kembali</button><button type="button" id="maju" class="utama">Lanjut</button></div>
+    </div>
     <section id="pratinjauKotak" aria-label="Pratinjau Excel"><div id="tab"></div><div id="lembar"></div></section>
   </main>
+  <div id="lembarCetak"></div>
   <datalist id="daftarRek"></datalist>
+  <div id="bawah"><span id="statusBawah" role="status"></span><button type="button" id="drafBawah" class="utama">Simpan draft</button></div>
   <div id="urung" role="status" hidden><span id="teksUrung"></span> <button id="urungkan">Urungkan</button> <button id="tutupUrung">Tutup</button></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-  <script src="js/apbdes-excel.js?v=5"></script>
-  <script src="js/apbdes.js?v=8"></script>
+  <script src="js/apbdes-excel.js?v=8"></script>
+  <script src="js/apbdes.js?v=12"></script>
   <script>
     new ResizeObserver(() => document.documentElement.style.setProperty("--bar", document.querySelector(".bar").offsetHeight + "px")).observe(document.querySelector(".bar"));
   </script>
