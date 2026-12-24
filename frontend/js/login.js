@@ -4,6 +4,9 @@ const API_URL = ["localhost", "127.0.0.1"].includes(location.hostname)
   : "/api";
 const $ = (id) => document.getElementById(id);
 
+// Sudah login? Langsung ke portal
+if (sesiAktif()) location.replace("pilih.html");
+
 // Mode gelap/terang (tersimpan, sama dengan beranda)
 let saved = null;
 try { saved = localStorage.getItem(THEME_KEY); } catch {}

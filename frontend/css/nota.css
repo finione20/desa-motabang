@@ -1,0 +1,36 @@
+main{max-width:960px;margin:auto;padding:20px}
+.panel{margin-bottom:14px}
+.kepala-nota{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.kepala-nota label{margin-top:8px}
+.item{display:grid;grid-template-columns:minmax(0,3fr) 80px 100px minmax(0,1.3fr) minmax(0,1.3fr) 44px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.item label{margin:0;font-size:.8rem}
+.item output{display:block;padding:11px 0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.item button{padding:0;min-height:46px}
+#tambah{margin-top:12px}
+.total{text-align:right;margin-top:12px}.total strong{font-size:1.5rem;margin-left:12px}
+#terbilang{text-align:right;font-style:italic}
+summary{cursor:pointer;font-weight:700}
+.tombol{display:flex;flex-wrap:wrap;gap:10px}
+#cetak{display:none}
+@media(max-width:700px){
+  main{padding:12px}.kepala-nota{grid-template-columns:1fr}
+  .item{grid-template-columns:1fr 1fr}
+  .item .nama{grid-column:1/-1}
+  .tombol button{flex:1 1 100%}
+}
+@media print{
+  @page{size:A4;margin:15mm}
+  body{background:#fff;color:#000}
+  body>*{display:none!important}
+  body>#cetak{display:block!important;font:11pt Arial,sans-serif}
+  .kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #000;padding-bottom:8px;text-align:center}
+  .kop img{width:64px}.kop div{flex:1;padding-right:78px;line-height:1.4}.kop b{font-size:13pt}
+  #cetak h1{font-size:13pt;text-align:center;margin:16px 0 10px;text-decoration:underline}
+  #cetak table{width:calc(100% - 2px);margin-left:1px;border-collapse:collapse}
+  .data td{padding:2px 8px 2px 0;vertical-align:top}
+  .barang{margin-top:10px}.barang th,.barang td{border:1px solid #000;padding:5px 7px;vertical-align:top}
+  .barang .k{text-align:right;white-space:nowrap}.barang tr{break-inside:avoid}
+  #cetak .bilang{margin-top:8px;font-style:italic}
+  .ttd{display:flex;justify-content:space-between;text-align:center;margin-top:30px;break-inside:avoid}
+  .ttd div{width:45%}.ttd u{display:block;margin-top:72px;font-weight:700}
+}

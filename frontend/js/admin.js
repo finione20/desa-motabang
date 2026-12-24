@@ -1903,9 +1903,9 @@ function formatRupiah(value) {
 
 function logout() {
   showConfirm({
-    title: "Logout dari sistem?",
+    title: "Keluar dari sistem?",
     message: "Anda akan diarahkan kembali ke halaman login.",
-    confirmLabel: "Ya, Logout",
+    confirmLabel: "Ya, Keluar",
     danger: true,
     onConfirm: () => {
       try {

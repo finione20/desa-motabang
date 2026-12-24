@@ -7,8 +7,8 @@
   <title>Admin Penduduk | Desa Motabang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=3">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
@@ -99,7 +99,7 @@
           <svg viewBox="0 0 60 60" width="34" height="34">
             <circle cx="30" cy="30" r="27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 4"/>
             <circle cx="30" cy="30" r="19" fill="none" stroke="currentColor" stroke-width="1.4"/>
-            <text x="30" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" font-family="Source Serif 4, serif">DM</text>
+            <text x="30" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" font-family="Plus Jakarta Sans, serif">DM</text>
           </svg>
           <div>
             <strong id="clockTime">00:00</strong>
@@ -108,7 +108,7 @@
         </div>
         <button class="btn-logout" type="button" onclick="logout()">
           <svg viewBox="0 0 24 24" fill="none" width="16" height="16" aria-hidden="true"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17l5-5-5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Logout</span>
+          <span>Keluar</span>
         </button>
       </div>
     </aside>
@@ -167,10 +167,9 @@
           </div>
         </div>
 
-        <div class="dash-grid reveal-up" style="--d:2">
+        <div class="dash-grid dash-grid-satu reveal-up" style="--d:2">
           <div class="panel-card">
-            <h2>Ringkasan</h2>
-            <p>Selamat datang di panel admin Desa Motabang. Gunakan menu Data Penduduk untuk mengimpor berkas Excel, meninjau, mengubah, dan mengelola data warga secara lebih terstruktur.</p>
+            <h2>Aksi cepat</h2>
             <div class="quick-actions">
               <button class="btn btn-primary" type="button" onclick="showPage('penduduk', document.querySelector('[data-page=penduduk]'))">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -178,17 +177,6 @@
               </button>
               <button class="btn btn-secondary" type="button" onclick="exportExcel()">Export Excel</button>
             </div>
-          </div>
-          <div class="panel-card stamp-card">
-            <div class="stamp-visual" id="dashStamp" aria-hidden="true">
-              <svg viewBox="0 0 120 120" width="86" height="86">
-                <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 6"/>
-                <circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width="2"/>
-                <text x="60" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" font-family="Source Serif 4, serif">DESA</text>
-                <text x="60" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" font-family="Source Serif 4, serif">MOTABANG</text>
-              </svg>
-            </div>
-            <p>Setiap perubahan data tersimpan dengan jejak konfirmasi resmi — tidak ada lagi pop-up bawaan peramban.</p>
           </div>
         </div>
 
@@ -346,8 +334,8 @@
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M20 11a8 8 0 1 0-2.1 5.4M20 5v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 Refresh Data
               </button>
-              <button class="btn btn-info" type="button" onclick="exportExcel()">Export Excel</button>
-              <button class="btn btn-warning" type="button" onclick="openDuplicateModal()">Cek Duplikat</button>
+              <button class="btn btn-secondary" type="button" onclick="exportExcel()">Export Excel</button>
+              <button class="btn btn-secondary" type="button" onclick="openDuplicateModal()">Cek Duplikat</button>
             </div>
           </div>
         </div>
@@ -427,7 +415,7 @@
           <div>
             <p class="page-kicker">Manajemen Pajak</p>
             <h1 id="pajakTitle">Data Pajak</h1>
-            <p class="page-description">Kelola data pajak warga dari frontend terlebih dahulu, termasuk tambah, edit, hapus, dan import Excel.</p>
+            <p class="page-description">Kelola data pajak warga termasuk tambah, edit, hapus, dan import Excel.</p>
           </div>
           <button class="btn btn-primary" type="button" onclick="openPajakModal()">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -458,7 +446,7 @@
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M20 11a8 8 0 1 0-2.1 5.4M20 5v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 Refresh Data
               </button>
-              <button class="btn btn-info" type="button" onclick="exportPajakExcel()">Export Pajak
+              <button class="btn btn-secondary" type="button" onclick="exportPajakExcel()">Export Pajak
               </button>
             </div>
           </div>
@@ -714,7 +702,23 @@
 
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="js/admin.js?v=4"></script>
+  <script src="js/admin.js?v=5"></script>
+  <script>
+    // Tulisan pada grafik yang datanya kosong (hanya tampilan)
+    if (window.Chart) Chart.register({
+      id: "kosong",
+      afterDraw(c) {
+        if (c.data.datasets.some((d) => d.data.some((v) => Number(v)))) return;
+        const { ctx, width, height } = c;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#8a93a8";
+        ctx.font = "600 14px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("Belum ada data", width / 2, height / 2);
+        ctx.restore();
+      },
+    });
+  </script>
   <script>
     function toggleSidebar() {
       const sidebar = document.getElementById("sidebarNav");

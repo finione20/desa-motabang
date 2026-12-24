@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kelola Website | Desa Motabang</title>
   <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/kelola.css?v=1">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/kelola.css?v=2">
+  <link rel="stylesheet" href="css/kelola-web.css?v=1">
 </head>
 <body>
   <header class="atas">
@@ -17,26 +18,38 @@
   </header>
   <div class="tata">
     <nav id="menu" aria-label="Bagian website"></nav>
-    <form id="form" class="panel">
-      <h1 id="namaBagian"></h1>
-      <p id="mode" class="redup"></p>
-      <select id="jenis" hidden></select>
-      <label for="judul" id="lJudul">Judul</label><input id="judul" required maxlength="150">
-      <label for="isi" id="lIsi">Isi</label><textarea id="isi" rows="9"></textarea>
-      <label for="info" id="lInfo">Info</label><input id="info">
-      <label for="gambar">Gambar</label><input id="gambar" type="file" accept="image/*">
-      <label class="cek"><input id="tayang" type="checkbox" checked> Tampilkan di website</label>
-      <div class="aksi">
-        <button id="simpan" class="utama">Simpan</button>
-        <button type="button" id="lihat">Pratinjau</button>
-        <button type="button" id="batal">Kosongkan</button>
-      </div>
+    <main>
+      <select id="jenis" aria-label="Bagian website"></select>
+      <div class="kepala"><div><h1 id="namaBagian"></h1><p id="mode" class="redup"></p></div>
+        <button type="button" id="tambah" class="utama">Tambah</button></div>
       <p id="pesan" role="status"></p>
-    </form>
-    <section class="panel isian">
-      <h2>Sudah tersimpan</h2>
-      <ul id="daftar"></ul>
-    </section>
+      <section id="tampilDaftar" class="panel">
+        <div class="alat"><input id="cari" type="search" placeholder="Cari judul atau isi" aria-label="Cari">
+          <select id="saring" aria-label="Saring status"><option value="">Semua status</option><option value="true">Tayang</option><option value="false">Disembunyikan</option></select></div>
+        <ul id="daftar"></ul>
+      </section>
+      <form id="form" class="panel" hidden>
+        <h2 id="judulForm"></h2>
+        <label for="judul" id="lJudul">Judul</label><input id="judul" required maxlength="150">
+        <label for="isi" id="lIsi">Isi</label><textarea id="isi" rows="9"></textarea>
+        <label for="info" id="lInfo">Info</label><input id="info">
+        <label for="gambar" id="lGambar">Gambar (kosongkan jika tidak diganti)</label><input id="gambar" type="file" accept="image/*">
+        <label class="cek"><input id="tayang" type="checkbox" checked> Tampilkan di website</label>
+        <div class="aksi">
+          <button id="simpan" class="utama">Simpan</button>
+          <button type="button" id="lihat">Pratinjau</button>
+          <button type="button" id="batal">Batal</button>
+        </div>
+      </form>
+      <section id="tampilAnggaran" class="panel" hidden>
+        <div class="alat"><input id="tahun" type="number" aria-label="Tahun anggaran">
+          <select id="versi" aria-label="Versi APBDes"><option value="murni">Murni</option><option value="perubahan">Perubahan</option></select>
+          <a href="apbdes.html">Buka Kertas Kerja</a></div>
+        <p id="statusPublik" role="status"></p>
+        <table id="isiPublik"></table>
+        <button type="button" id="terbit" class="utama" hidden></button>
+      </section>
+    </main>
   </div>
   <dialog id="layar">
     <div class="bilah">
@@ -47,6 +60,6 @@
     </div>
     <iframe id="pratinjau" title="Pratinjau website"></iframe>
   </dialog>
-  <script src="js/kelola.js?v=6"></script>
+  <script src="js/kelola.js?v=7"></script>
 </body>
 </html>

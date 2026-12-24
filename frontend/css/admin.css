@@ -1636,7 +1636,7 @@ html[data-theme="dark"] .data-table thead th {
   }
 }
 /* ===== Tema Desa Motabang (selaras beranda, login, pilih) ===== */
-:root{--bg:#f5f7fb;--surface:#fff;--surface-soft:#f8f9fd;--line:#e1e6f0;--line-strong:#c9d2e4;--text:#14203a;--text-muted:#56617a;--primary:#1d4f9e;--primary-hover:#163d7c;--primary-soft:#e8f0fc;--accent:#b97f00;--accent-soft:#fff3d1;--shadow-sm:0 8px 24px #101c3814;--font-display:"Source Serif 4",serif;--font-body:"Source Sans 3",sans-serif}
+:root{--bg:#f5f7fb;--surface:#fff;--surface-soft:#f8f9fd;--line:#e1e6f0;--line-strong:#c9d2e4;--text:#14203a;--text-muted:#56617a;--primary:#1d4f9e;--primary-hover:#163d7c;--primary-soft:#e8f0fc;--accent:#b97f00;--accent-soft:#fff3d1;--shadow-sm:0 8px 24px #101c3814;--font-display:"Plus Jakarta Sans",sans-serif;--font-body:"Plus Jakarta Sans",sans-serif}
 html[data-theme="dark"]{--bg:#0e1526;--surface:#151f35;--surface-soft:#111a2e;--line:#28344f;--line-strong:#394868;--text:#e9edf6;--text-muted:#a5aec3;--primary:#4a7fd6;--primary-hover:#6594e3;--primary-soft:#1c2b4a;--accent:#fbb81c;--accent-soft:#332a12}
 body{font-size:16px}
 .sidebar::after{content:"";position:absolute;inset:0 0 0 auto;width:3px;background:linear-gradient(#3a9d23 33%,#fbb81c 33% 66%,#d9251d 66%)}
@@ -1646,3 +1646,10 @@ body{font-size:16px}
 .nav-indicator{background:#ffffff1a;border-left:4px solid #fbb81c}
 .stat-card,.chart-card,.table-card,.toolbar-card,.filter-card,.panel-card{box-shadow:var(--shadow-sm)}
 .btn{border-radius:999px}
+
+.dash-grid.dash-grid-satu { grid-template-columns: minmax(0, 1fr); }
+.dash-grid-satu .quick-actions { margin-top: 12px; }
+@media (max-width: 640px) {
+  .stats-grid, .stats-grid-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stats-grid .stat-card { padding: 14px; min-width: 0; }
+}

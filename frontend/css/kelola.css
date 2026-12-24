@@ -2,8 +2,8 @@
 :root[data-theme=dark]{--bg:#0e1526;--card:#151f35;--text:#e9edf6;--muted:#a5aec3;--line:#2f3c5a;--link:#8fbcff;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{font:16px/1.55 "Source Sans 3",sans-serif;background:var(--bg);color:var(--text)}
-h1,h2,.atas strong{font-family:"Source Serif 4",serif;line-height:1.25}
+body{font:16px/1.55 "Plus Jakarta Sans",sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,.atas strong{font-family:"Plus Jakarta Sans",sans-serif;line-height:1.25}
 .atas{display:flex;align-items:center;gap:14px;padding:10px 24px;background:var(--brand);color:#fff;border-bottom:3px solid var(--gold)}
 .atas img{width:34px;height:40px;object-fit:contain}.atas div{flex:1;display:flex;flex-direction:column}
 .atas small{opacity:.75}.atas a{color:#fff;font-weight:600}

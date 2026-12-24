@@ -1,4 +1,4 @@
-if (!localStorage.getItem("userLogin")) location.replace("login.html");
+if (!sesiAktif()) location.replace("login.html");
 
 const API_URL = ["localhost", "127.0.0.1"].includes(location.hostname)
   ? "http://localhost:3000/api"

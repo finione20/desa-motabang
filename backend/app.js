@@ -50,7 +50,7 @@ const pajakRoute = require("./routes/pajak");
 app.use("/api/auth", authRoute);
 // Hanya statistik ringkas yang boleh diakses publik (dipakai beranda)
 const pendudukAuth = (req, res, next) =>
-  req.method === "GET" && req.path === "/stats" ? next() : requireAuth(req, res, next);
+  req.method === "GET" && ["/stats", "/stats/publik"].includes(req.path) ? next() : requireAuth(req, res, next);
 
 app.use("/api/penduduk", pendudukAuth, pendudukRoute);
 app.use("/api/pajak", requireAuth, pajakRoute);

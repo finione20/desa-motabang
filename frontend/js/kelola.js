@@ -35,8 +35,8 @@ let tema = null;
 try { tema = localStorage.getItem("desa_motabang_theme"); } catch {}
 document.documentElement.dataset.theme = tema || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
-async function api(path, method = "GET", body) {
-  const res = await fetch(`${API}/konten${path}`, {
+async function api(path, method = "GET", body, dasar = "/konten") {
+  const res = await fetch(`${API}${dasar}${path}`, {
     method,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
     body: body && JSON.stringify(body),
@@ -63,35 +63,104 @@ async function kecilkan(file) {
   return canvas.toDataURL("image/jpeg", 0.75);
 }
 
-function aturLabel() {
-  const [, judul, isi, info, tipe] = BAGIAN[$("jenis").value];
+// Pengelompokan menu
+const KELOMPOK = {
+  "Beranda": ["banner", "sambutan", "menu"],
+  "Informasi": ["pengumuman", "berita", "agenda", "galeri"],
+  "Profil desa": ["profil", "sejarah", "visimisi", "perangkat", "lembaga"],
+  "Layanan": ["layanan", "unduhan", "jam"],
+  "Potensi": ["wisata", "potensi"],
+  "Data desa": ["anggaran", "apbdes", "statistik", "idm"],
+  "Kontak": ["kontak", "sosial"],
+};
+const SATU = ["banner", "sambutan", "profil", "jam", "kontak"]; // beranda hanya memakai yang terbaru
+const TANPA_GAMBAR = ["menu", "layanan", "jam", "statistik", "idm", "apbdes", "kontak", "sosial"];
+BAGIAN.apbdes[0] = "Rincian APBDes manual";
+const namaMenu = (k) => (k === "anggaran" ? "APBDes" : BAGIAN[k][0]);
+let aktif = "pengumuman";
+let kotor = false;
+
+// Rincian manual hanya muncul kalau memang pernah diisi
+const isiKelompok = (daftar) => daftar.filter((k) => k !== "apbdes" || semua.some((r) => r.jenis === "apbdes"));
+
+function gambarMenu() {
+  const menu = [], pilihan = [];
+  Object.entries(KELOMPOK).forEach(([judul, daftar]) => {
+    menu.push(Object.assign(document.createElement("h2"), { textContent: judul }));
+    const grup = Object.assign(document.createElement("optgroup"), { label: judul });
+    isiKelompok(daftar).forEach((k) => {
+      const b = tombol(namaMenu(k), () => buka(k));
+      const jumlah = semua.filter((r) => r.jenis === k).length;
+      if (jumlah) b.append(Object.assign(document.createElement("span"), { textContent: jumlah }));
+      b.setAttribute("aria-current", k === aktif);
+      menu.push(b);
+      grup.append(new Option(namaMenu(k), k));
+    });
+    pilihan.push(grup);
+  });
+  $("menu").replaceChildren(...menu);
+  $("jenis").replaceChildren(...pilihan);
+  $("jenis").value = aktif;
+}
+
+const bolehTinggalkan = () => !kotor || confirm("Perubahan belum disimpan. Tinggalkan?");
+
+// Tampilan: "daftar", "form", atau "anggaran"
+function tampil(mana) {
+  $("tampilDaftar").hidden = mana !== "daftar";
+  $("form").hidden = mana !== "form";
+  $("tampilAnggaran").hidden = mana !== "anggaran";
+  $("tambah").hidden = mana !== "daftar";
+}
+
+function buka(k) {
+  if (!bolehTinggalkan()) return ($("jenis").value = aktif);
+  aktif = k;
+  kotor = false;
+  $("cari").value = "";
+  $("saring").value = "";
+  $("pesan").textContent = "";
+  $("namaBagian").textContent = namaMenu(k);
+  $("mode").textContent = k === "anggaran" ? "Angka diambil otomatis dari Kertas Kerja APBDes."
+    : SATU.includes(k) ? "Beranda hanya memakai isi terbaru yang ditayangkan." : "";
+  gambarMenu();
+  if (k === "anggaran") { tampil("anggaran"); muatAnggaran(); }
+  else { tampil("daftar"); gambarDaftar(); }
+}
+
+function bukaForm(row) {
+  $("form").reset();
+  editId = row?.id ?? null;
+  const [, judul, isi, info, tipe] = BAGIAN[aktif];
   $("lJudul").textContent = judul;
   $("lIsi").textContent = isi;
   $("lInfo").textContent = info || "";
   $("info").type = tipe || "text";
   $("info").hidden = $("lInfo").hidden = !info;
+  $("gambar").hidden = $("lGambar").hidden = TANPA_GAMBAR.includes(aktif);
+  if (row) {
+    ["judul", "isi", "info"].forEach((k) => ($(k).value = row[k]));
+    $("tayang").checked = row.tayang;
+  }
+  $("judulForm").textContent = row ? "Ubah isi" : "Isi baru";
+  $("simpan").textContent = row ? "Simpan perubahan" : "Simpan";
+  $("pesan").textContent = "";
+  kotor = false;
+  tampil("form");
+  scrollTo(0, 0);
 }
-$("jenis").replaceChildren(...Object.entries(BAGIAN).map(([k, v]) => new Option(v[0], k)));
 
-// Menu samping (desktop) / geser (HP)
-function gambarMenu() {
-  const aktif = $("jenis").value;
-  $("menu").replaceChildren(...Object.entries(BAGIAN).map(([kunci, v]) => {
-    const b = tombol(v[0], () => {
-      $("jenis").value = kunci;
-      kosongkan();
-    });
-    const jumlah = semua.filter((r) => r.jenis === kunci).length;
-    if (jumlah) b.append(Object.assign(document.createElement("span"), { textContent: jumlah }));
-    b.setAttribute("aria-current", kunci === aktif);
-    return b;
-  }));
-  $("namaBagian").textContent = BAGIAN[aktif][0];
-  $("mode").textContent = editId ? "Mengubah isi yang sudah tersimpan" : "Tambah isi baru";
+function tutupForm() {
+  kotor = false;
+  editId = null;
+  tampil("daftar");
+  gambarDaftar();
 }
 
 function gambarDaftar() {
-  const rows = semua.filter((r) => r.jenis === $("jenis").value);
+  const q = $("cari").value.trim().toLowerCase(), status = $("saring").value;
+  const milik = semua.filter((r) => r.jenis === aktif);
+  const rows = milik.filter((r) => (!status || String(r.tayang) === status) && `${r.judul} ${r.isi}`.toLowerCase().includes(q));
   $("daftar").replaceChildren(...rows.map((row) => {
     const li = document.createElement("li");
     const foto = document.createElement(row.ada_gambar && row.tayang ? "img" : "div");
@@ -103,26 +172,17 @@ function gambarDaftar() {
     teks.append(
       Object.assign(document.createElement("strong"), { textContent: row.judul }),
       Object.assign(document.createElement("small"), {
-        textContent: row.tayang ? "Tampil di website" : "Disembunyikan",
-        className: "redup",
+        textContent: row.tayang ? "Tayang" : "Disembunyikan",
+        className: row.tayang ? "lencana tayang" : "lencana",
       })
     );
     const baris = Object.assign(document.createElement("div"), { className: "baris" });
     baris.append(
-      tombol("Ubah", () => {
-        kosongkan();
-        editId = row.id;
-        ["judul", "isi", "info"].forEach((k) => ($(k).value = row[k]));
-        $("tayang").checked = row.tayang;
-        $("simpan").textContent = "Simpan perubahan";
-        gambarMenu();
-        $("form").scrollIntoView();
-      }),
+      tombol("Ubah", () => bukaForm(row)),
       tombol("Hapus", async () => {
         if (!confirm(`Hapus "${row.judul}"?`)) return;
         try {
           await api(`/${row.id}`, "DELETE");
-          if (editId === row.id) kosongkan();
           await muat();
         } catch (e) { $("pesan").textContent = e.message; }
       })
@@ -133,15 +193,50 @@ function gambarDaftar() {
   if (!rows.length) {
     $("daftar").append(Object.assign(document.createElement("li"), {
       className: "kosongan",
-      textContent: "Belum ada isi di bagian ini. Isi formulirnya lalu tekan Simpan.",
+      textContent: milik.length ? "Tidak ada yang cocok dengan pencarian." : "Belum ada isi. Tekan Tambah untuk membuatnya.",
     }));
+  }
+}
+
+// APBDes: hanya mengatur tampil/sembunyi, angkanya tidak bisa diubah di sini
+async function muatAnggaran() {
+  const tahun = $("tahun").value, jenis = $("versi").value;
+  const alamat = `/${tahun}/publik?jenis=${jenis}`;
+  const minta = (method, body) => api(alamat, method, body, "/apbdes");
+  $("terbit").hidden = true;
+  $("isiPublik").replaceChildren();
+  $("statusPublik").textContent = "Memuat...";
+  try {
+    const h = await minta();
+    if (tahun !== $("tahun").value || jenis !== $("versi").value) return;
+    if (!h.ringkasan) return ($("statusPublik").textContent = `APBDes ${jenis} ${tahun} belum difinalisasi di Kertas Kerja.`);
+    const aktifTampil = h.terbit === jenis;
+    $("statusPublik").textContent = aktifTampil ? "Sedang tampil di beranda."
+      : `Belum tampil${h.terbit ? ` (yang tampil: APBDes ${h.terbit})` : ""}.`;
+    h.ringkasan.baris.forEach((b) => {
+      const tr = $("isiPublik").insertRow();
+      if (b.tebal) tr.className = "t";
+      tr.insertCell().textContent = b.uraian;
+      tr.insertCell().textContent = b.jumlah === null ? "" : `Rp ${Number(b.jumlah).toLocaleString("id-ID")}`;
+    });
+    $("terbit").textContent = aktifTampil ? "Sembunyikan dari beranda" : "Tampilkan di beranda";
+    $("terbit").hidden = false;
+    $("terbit").onclick = async () => {
+      if (!confirm(`${$("terbit").textContent}: APBDes ${jenis} ${tahun}?`)) return;
+      $("terbit").disabled = true;
+      try { await minta("PUT", { terbit: !aktifTampil }); await muatAnggaran(); }
+      catch (e) { $("statusPublik").textContent = e.message; }
+      finally { $("terbit").disabled = false; }
+    };
+  } catch (e) {
+    $("statusPublik").textContent = e.message;
   }
 }
 
 async function isiForm() {
   const file = $("gambar").files[0];
   return {
-    jenis: $("jenis").value,
+    jenis: aktif,
     judul: $("judul").value,
     isi: $("isi").value,
     info: $("info").hidden ? "" : $("info").value,
@@ -167,18 +262,6 @@ $("lihat").onclick = async () => {
   }
 };
 
-function kosongkan() {
-  const jenis = $("jenis").value;
-  $("form").reset();
-  $("jenis").value = jenis;
-  editId = null;
-  $("simpan").textContent = "Simpan";
-  $("pesan").textContent = "";
-  aturLabel();
-  gambarMenu();
-  gambarDaftar();
-}
-
 function tombol(teks, aksi) {
   const b = document.createElement("button");
   b.type = "button";
@@ -190,20 +273,27 @@ function tombol(teks, aksi) {
 async function muat() {
   semua = await api("/semua");
   gambarMenu();
-  gambarDaftar();
+  if (aktif !== "anggaran") gambarDaftar();
 }
 
 $("tutup").onclick = () => $("layar").close();
 document.querySelectorAll("[data-lebar]").forEach((b) => {
   b.onclick = () => ($("pratinjau").style.width = b.dataset.lebar);
 });
-$("batal").onclick = kosongkan;
+$("tambah").onclick = () => bukaForm();
+$("batal").onclick = () => { if (bolehTinggalkan()) tutupForm(); };
+$("form").oninput = () => (kotor = true);
+addEventListener("beforeunload", (e) => { if (kotor) e.preventDefault(); });
+$("jenis").onchange = () => buka($("jenis").value);
+$("cari").oninput = $("saring").onchange = gambarDaftar;
+$("tahun").value = new Date().getFullYear() + 1;
+$("tahun").onchange = $("versi").onchange = muatAnggaran;
 $("form").onsubmit = async (event) => {
   event.preventDefault();
   $("simpan").disabled = true;
   try {
     await api(editId ? `/${editId}` : "", editId ? "PUT" : "POST", await isiForm());
-    kosongkan();
+    tutupForm();
     $("pesan").textContent = "Tersimpan.";
     await muat();
   } catch (e) {
@@ -212,5 +302,5 @@ $("form").onsubmit = async (event) => {
     $("simpan").disabled = false;
   }
 };
-gambarMenu();
+buka(aktif);
 muat().catch((e) => ($("pesan").textContent = e.message));

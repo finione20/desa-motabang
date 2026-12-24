@@ -158,11 +158,6 @@ function bagian(id, judul) {
     $("layanan").before(sec);
   }
   sec.hidden = false;
-  if (!document.querySelector(`#nav a[href="#${id}"]`)) {
-    const a = elemen("a", judul);
-    a.href = `#${id}`;
-    document.querySelector("#nav a[href='#kontak']").before(a);
-  }
   return sec.querySelector(".kartu");
 }
 
@@ -288,7 +283,7 @@ if (new URLSearchParams(location.search).has("pratinjau")) {
     if (event.origin !== location.origin || !Array.isArray(event.data?.rows)) return;
     tampilkan(event.data.rows);
     const tujuan = { banner: "beranda", menu: "jelajahi", jam: "kontak", sosial: "kontak" }[event.data.fokus] || event.data.fokus;
-    $(tujuan)?.scrollIntoView();
+    bukaBagian(tujuan);
   });
 } else {
   new BroadcastChannel("konten").onmessage = () => location.reload();
@@ -312,3 +307,41 @@ fetch(`${API_URL}/publik/apbdes`).then((r) => (r.ok ? r.json() : null)).then((a)
   bagian.hidden = false;
   $("ubinAnggaran").hidden = false;
 }).catch(() => {});
+
+// Status login di header: nama pengguna dan tombol Keluar
+const tombolMasuk = document.querySelector(".login");
+const htmlMasuk = tombolMasuk.innerHTML;
+
+function tampilSesi() {
+  const user = sesiAktif();
+  $("keluar")?.remove();
+  tombolMasuk.classList.toggle("aktif", !!user);
+  tombolMasuk.href = user ? "pilih.html" : "login.html";
+  tombolMasuk.innerHTML = htmlMasuk;
+  if (!user) return tombolMasuk.removeAttribute("aria-label");
+
+  const nama = user.username || "Admin";
+  tombolMasuk.querySelector("span").textContent = nama;
+  const inisial = document.createElement("span");
+  inisial.className = "inisial";
+  inisial.textContent = nama.charAt(0).toUpperCase();
+  tombolMasuk.append(inisial);
+  tombolMasuk.setAttribute("aria-label", `Buka portal, masuk sebagai ${nama}`);
+
+  const keluar = document.createElement("a");
+  keluar.id = "keluar";
+  keluar.href = "#";
+  keluar.textContent = "Keluar";
+  keluar.onclick = (e) => {
+    e.preventDefault();
+    try { localStorage.removeItem("userLogin"); } catch {}
+    tampilSesi();
+  };
+  $("nav").querySelector(".wrap").append(keluar);
+}
+
+tampilSesi();
+// Perbarui saat tombol Kembali, ganti tab, atau logout di tab lain
+addEventListener("pageshow", tampilSesi);
+addEventListener("storage", tampilSesi);
+document.addEventListener("visibilitychange", tampilSesi);

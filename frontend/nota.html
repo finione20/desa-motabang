@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buat Nota Belanja | Desa Motabang</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/kelola.css?v=2">
+  <link rel="stylesheet" href="css/nota.css?v=1">
+</head>
+<body>
+  <header class="atas">
+    <img src="assets/logodesa.webp?v=2" alt="">
+    <div><strong>Buat Nota Belanja</strong><small>Desa Motabang</small></div>
+    <a href="pilih.html">Portal</a>
+  </header>
+  <main>
+    <form id="form" autocomplete="off">
+      <section class="panel kepala-nota">
+        <label>Nomor nota<input id="nomor" placeholder="Contoh: 001/NB/2027"></label>
+        <label>Tanggal<input id="tanggal" type="date" required></label>
+        <label>Nama toko<input id="toko" required></label>
+        <label>Keperluan<input id="keperluan" placeholder="Contoh: ATK kantor desa"></label>
+      </section>
+      <section class="panel">
+        <h2>Daftar belanja</h2>
+        <div id="baris"></div>
+        <button type="button" id="tambah">Tambah barang</button>
+        <p class="total">Total <strong id="total">Rp 0</strong></p>
+        <p id="terbilang" class="redup"></p>
+      </section>
+      <details class="panel">
+        <summary>Penanda tangan</summary>
+        <label>Menyetujui, Sangadi Motabang<input id="sangadi" value="ISMAEL DILAPANGA, S.E"></label>
+        <label>Mengetahui, Kaur Perencanaan<input id="kaur" value="WIKY WARSITO KOBANDAHA"></label>
+      </details>
+      <div class="tombol">
+        <button class="utama">Cetak / Simpan PDF</button>
+        <button type="button" id="excel">Unduh Excel</button>
+        <button type="button" id="baru">Nota baru</button>
+      </div>
+      <p id="pesan" role="status"></p>
+    </form>
+  </main>
+  <div id="cetak"></div>
+  <datalist id="satuanUmum"><option>buah</option><option>rim</option><option>pak</option><option>lusin</option><option>dos</option><option>botol</option><option>lembar</option><option>set</option></datalist>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script src="js/sesi.js?v=1"></script>
+  <script src="js/nota.js?v=1"></script>
+</body>
+</html>

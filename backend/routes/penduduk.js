@@ -382,6 +382,47 @@ router.get("/stats", async (req, res) => {
 /* =====================================================
    GET DETAILED STATISTICS FOR DASHBOARD CHARTS
 ===================================================== */
+// Infografis untuk warga (tanpa login): hanya angka rekap, hanya membaca.
+// Kelompok di bawah 5 orang digabung supaya orangnya tidak bisa dikenali.
+const BATAS_PRIVASI = 5;
+function samarkan(rows) {
+  const tampil = rows.filter((r) => r.jumlah >= BATAS_PRIVASI);
+  let sisa = rows.reduce((n, r) => n + (r.jumlah < BATAS_PRIVASI ? r.jumlah : 0), 0);
+  // Sisa yang terlalu kecil ikut digabung dengan kelompok terkecil
+  if (sisa && sisa < BATAS_PRIVASI && tampil.length) sisa += tampil.pop().jumlah;
+  if (sisa >= BATAS_PRIVASI) tampil.push({ label: "Lainnya", jumlah: sisa });
+  return tampil;
+}
+
+router.get("/stats/publik", async (req, res) => {
+  try {
+    const hitung = (kolom) => safeQuery(
+      `SELECT COALESCE(NULLIF(TRIM(${kolom}), ''), 'Tidak diketahui') AS label, COUNT(*)::int AS jumlah
+       FROM penduduk GROUP BY 1 ORDER BY 2 DESC`
+    );
+    const [dusun, usia, ...lain] = await Promise.all([
+      safeQuery(`SELECT TRIM(dusun) AS label, COUNT(*)::int AS jumlah,
+          COUNT(DISTINCT NULLIF(TRIM(kode_keluarga), ''))::int AS kk
+        FROM penduduk WHERE NULLIF(TRIM(dusun), '') IS NOT NULL GROUP BY 1 ORDER BY 1`),
+      safeQuery(`SELECT CASE WHEN usia <= 5 THEN 0 WHEN usia <= 12 THEN 1 WHEN usia <= 17 THEN 2
+          WHEN usia <= 25 THEN 3 WHEN usia <= 45 THEN 4 WHEN usia <= 60 THEN 5 ELSE 6 END AS k,
+          COUNT(*)::int AS jumlah
+        FROM penduduk WHERE usia BETWEEN 0 AND 120 GROUP BY 1`),
+      ...["pendidikan", "pekerjaan", "agama", "status"].map(hitung),
+    ]);
+    const nama = ["0-5", "6-12", "13-17", "18-25", "26-45", "46-60", "60+"];
+    const [pendidikan, pekerjaan, agama, status] = lain.map((r) => samarkan(r.rows));
+    res.set("Cache-Control", "public, max-age=300").json({
+      dusun: dusun.rows,
+      usia: nama.map((label, k) => ({ label, jumlah: usia.rows.find((r) => Number(r.k) === k)?.jumlah || 0 })),
+      pendidikan, pekerjaan, agama, status,
+    });
+  } catch (err) {
+    console.error("Statistik publik:", err.message);
+    res.status(500).json({ message: "Gagal mengambil statistik" });
+  }
+});
+
 router.get("/stats/detail", async (req, res) => {
   try {
     // --- Per Dusun ---

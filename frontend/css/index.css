@@ -12,7 +12,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 nav .wrap{display:flex;padding:0}nav a{padding:8px 11px;color:var(--text);text-decoration:none;font-weight:600;font-size:.93rem;border-radius:8px}nav a:hover{background:var(--alt)}
 button,input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 16px}button{cursor:pointer}
 .icon{width:40px;height:40px;padding:0;flex:none}#menu{display:none}
-.login{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none;font-weight:600;font-size:.9rem}.login svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.login{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none;font-weight:600;font-size:.9rem}.login .inisial{display:none}.login span{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.login svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
 section{padding:64px 0}.alt{background:var(--alt)}
 .hero{position:relative;padding:72px 0 150px;color:#fff;background:linear-gradient(#0c2d42,#17556b)}
 .hero-in{display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:center;position:relative;z-index:1}
@@ -44,6 +44,27 @@ footer{background:var(--brand);color:#fff;padding:36px 0;font-size:.95rem}.foot{
 #menu{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--line)}nav.open{display:block}nav .wrap{flex-direction:column;padding:8px 16px}nav a{padding:12px}
 .hero-in,.two,.services{grid-template-columns:1fr}figure{justify-self:start}}
 @media(max-width:600px){body{font-size:16px}.wrap{padding:0 16px}section{padding:44px 0}.hero{padding:36px 0 130px}.hero-in{gap:20px}.alam{height:90px}
-.brand small{display:none}.login{width:40px;padding:0;justify-content:center}.login span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.brand small{display:none}.login{width:40px;padding:0;justify-content:center}.login span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.login .inisial{display:inline;position:static;width:auto;height:auto;clip-path:none}.login.aktif svg{display:none}
 .ubin{display:grid;grid-template-columns:1fr 1fr}.dimensi{grid-template-columns:1fr auto}.dimensi progress{grid-row:2;grid-column:1/-1}#anggaran td{padding:8px 4px;font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:32px}
+.info .kotak{background:var(--bg);color:var(--text);border-radius:14px;padding:20px;min-width:0}
+.info .lebar,.info .catatan{grid-column:1/-1}.info .catatan{color:#fff;opacity:.8;font-size:.85rem}
+.info h3{margin:0 0 14px;font-size:1.05rem}.info ul{list-style:none;margin:0;padding:0}.info i{display:block}
+.batang li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;margin-bottom:10px;font-size:.9rem}
+.batang span{min-width:0;overflow-wrap:anywhere}.batang i{flex-basis:100%;height:8px;border-radius:4px}
+.info ul.kolom{display:flex;align-items:flex-end;gap:8px}.kolom li{flex:1;min-width:0;text-align:center;font-size:.8rem}
+.kolom i{margin:4px auto;max-width:56px;min-height:2px;border-radius:6px 6px 0 0;background:#12808f}
+.bagi{display:flex;gap:2px;height:22px;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.legenda li{display:flex;align-items:center;gap:8px;font-size:.9rem}.legenda i{width:12px;height:12px;border-radius:3px;flex:none}.legenda b{margin-left:auto}
+@media(max-width:700px){.info{grid-template-columns:minmax(0,1fr)}.info .kotak{padding:14px}.info ul.kolom{gap:4px}.kolom li{font-size:.7rem}}
+/* Halaman */
+main > section.lain{display:none!important}
+main > section{scroll-margin-top:72px}
+nav a[aria-current=page]{background:var(--alt);box-shadow:inset 0 -3px var(--gold)}
+.semua{display:none;margin-top:20px;font-weight:700}
+body[data-hal=beranda] .semua{display:inline-block}
+body[data-hal=beranda] #statistik .semua{color:var(--gold)}
+body[data-hal=beranda] #info{display:none}
+body[data-hal=beranda] :is(#pengumuman,#berita) .kartu > :nth-child(n+4){display:none}
+body:not([data-hal=beranda]) main{min-height:60vh}

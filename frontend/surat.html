@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Buat Surat | Desa Motabang</title>
   <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/kelola.css?v=1">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/kelola.css?v=2">
   <style>
     .surat{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:20px;max-width:1400px;margin:0 auto;padding:20px;align-items:start}
     select{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
     #hasil button{display:block;width:100%;text-align:left;margin-top:4px}
+    #kertas:empty::before{content:"Pratinjau surat muncul di sini";display:block;padding:48px 20px;text-align:center;color:#fff}
     #wadah{position:sticky;top:12px;max-height:94vh;overflow:auto;background:#777;border-radius:8px}
     #kertas{zoom:.8}#kertas .docx-wrapper{padding:12px}
     fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;min-width:0}legend{font-weight:700}
