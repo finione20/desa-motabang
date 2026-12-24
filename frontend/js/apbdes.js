@@ -128,10 +128,10 @@ function kartu(s, n) {
   const isiRab = s.luar
     ? [label("Total dari RAB luar (Rp)", isian(s, "total", { type: "number" }))]
     : [el("div", el("table", [
-        el("tr", ["Kode belanja", "Uraian", "Volume", "Satuan", "Harga satuan", "Jumlah", ""].map((t) => el("th", t))),
+        el("tr", ["Kode belanja", "Uraian", "Orang/unit", "Volume", "Satuan", "Harga satuan", "Jumlah", ""].map((t) => el("th", t))),
         ...s.baris.map((r, m) => el("tr", [cariRek(r, rek), isian(r, "uraian"),
-          isian(r, "vol", { type: "number", size: 5 }), isian(r, "sat", { size: 8 }), isian(r, "harga", { type: "number" }),
-          hidup(() => rp((Number(r.vol) || 0) * (Number(r.harga) || 0))),
+          isian(r, "orang", { type: "number", min: 1, placeholder: "1" }), isian(r, "vol", { type: "number", size: 5 }), isian(r, "sat", { size: 8 }), isian(r, "harga", { type: "number" }),
+          hidup(() => rp((Number(r.vol) || 0) * (Number(r.harga) || 0) * pengali(r))),
           el("span", [tombol("Salin", () => { s.baris.splice(m + 1, 0, { ...r }); berubah = true; gambar(); }), tombol("Hapus", () => hapus(s.baris, m, "Baris belanja"))])].map((c) => el("td", c)))),
       ]), { className: "gulir" }),
       tombol("+ Tambah baris belanja", () => { s.baris.push({ rek: "", uraian: "", vol: "", sat: "", harga: "" }); berubah = true; gambar(); })];

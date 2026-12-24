@@ -22,7 +22,9 @@ function hasilHitung(d) {
   });
   return hasil;
 }
-const jumlahSheet = (s) => s.luar ? Number(s.total) || 0 : s.baris.reduce((a, b) => a + (Number(b.vol) || 0) * (Number(b.harga) || 0), 0);
+// Pengali orang/unit; kosong dianggap 1
+const pengali = (b) => Number(b.orang) || 1;
+const jumlahSheet = (s) => s.luar ? Number(s.total) || 0 : s.baris.reduce((a, b) => a + (Number(b.vol) || 0) * (Number(b.harga) || 0) * pengali(b), 0);
 const totalPagu = (d) => Object.keys(SUMBER).reduce((a, k) => a + (Number(d.pagu[k]) || 0), 0);
 const dasarNilai = (d, k) => k === "TOTAL" ? totalPagu(d) : Number(d.pagu[k]) || 0;
 const titik = (kode) => kode.replace(/ /g, ".");
@@ -162,7 +164,7 @@ function buatExcel(ExcelJS, d, tahun, kode) {
           baris(titik(k), kode.rekening.find((x) => x.kode === k)?.nama || "", { tebal: i < 3 });
         });
         const v = Number(b.vol) || 0, h = Number(b.harga) || 0;
-        isi.push(baris("", `- ${b.uraian}`, { b, vol: v, sat: b.sat, harga: h, jumlah: rumus(`F${n}*H${n}`, v * h) }));
+        isi.push(baris("", `- ${b.uraian}`, { b, vol: v, sat: b.sat, harga: h, jumlah: rumus(pengali(b) === 1 ? `F${n}*H${n}` : `F${n}*H${n}*${pengali(b)}`, v * h * pengali(b)) }));
       });
     }
     const total = baris("", "JUMLAH (Rp)", { tebal: true, jumlah: rumus(isi.length ? isi.map((x) => `I${x}`).join("+") : "0", jumlahSheet(s)) });
