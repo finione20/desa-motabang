@@ -39,12 +39,26 @@ $("cari").oninput = (e) => {
   $("kosong").hidden = found > 0;
 };
 
-// Status kantor, selalu dihitung dalam WITA
-const wita = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Makassar" }));
-const day = wita.getDay();
-const hour = wita.getHours();
-const open = day !== 0 && hour >= 8 && hour < (day === 6 ? 12 : 16);
-$("buka").textContent = open ? "Kantor sedang buka." : "Kantor sedang tutup.";
+// Jam pelayanan dan status kantor, selalu dihitung dalam WITA
+function aturJam(data) {
+  const cocok = /(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})/.exec(data?.info || "") || [null, "08", "00", "15", "00"];
+  const [, j1, m1, j2, m2] = cocok;
+  const libur = (data?.isi || "").split("\n").map((t) => t.trim()).filter(Boolean);
+  const wita = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Makassar" }));
+  const tgl = [wita.getFullYear(), wita.getMonth() + 1, wita.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+  const hari = libur.find((t) => t.startsWith(tgl));
+  const menit = wita.getHours() * 60 + wita.getMinutes();
+  const buka = wita.getDay() % 6 !== 0 && !hari && menit >= j1 * 60 + +m1 && menit < j2 * 60 + +m2;
+  $("buka").textContent = buka ? "Kantor sedang buka." : `Kantor sedang tutup${hari ? ` (${hari.slice(10).trim() || "hari libur"})` : ""}.`;
+  const tabel = document.createElement("table");
+  [["Senin–Jumat", `${j1}.${m1}–${j2}.${m2}`], ["Sabtu, Minggu, hari besar", "Libur"]].forEach(([a, b]) => {
+    const tr = tabel.insertRow();
+    tr.append(Object.assign(document.createElement("th"), { textContent: a }));
+    tr.insertCell().textContent = b;
+  });
+  $("jam").replaceChildren(tabel);
+}
+aturJam();
 
 // Statistik penduduk
 async function loadStats() {
@@ -104,6 +118,31 @@ function kartu(row) {
   return el;
 }
 
+// Indeks Desa: tahun terbaru lengkap, tahun sebelumnya sebagai riwayat
+function tampilIndeks(rows) {
+  const persen = (a, b) => (a / b * 100).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const data = rows.map((r) => {
+    const baris = (r.isi || "").split("\n");
+    const dimensi = baris.map((t) => /^(.+?):\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(t.trim())).filter((m) => m && +m[3] > 0).map((m) => [m[1], +m[2], +m[3]]);
+    const [skor, maks] = dimensi.reduce(([a, b], d) => [a + d[1], b + d[2]], [0, 0]);
+    return { tahun: r.judul, status: r.info, dimensi, skor, maks, sumber: baris.find((t) => /^sumber:/i.test(t.trim())) };
+  }).filter((d) => d.maks).sort((a, b) => b.tahun.localeCompare(a.tahun));
+  if (!data.length) return;
+  const [d, ...lama] = data;
+  const kepala = elemen("div", "", "skor");
+  kepala.append(elemen("strong", persen(d.skor, d.maks)), elemen("span", `${d.status} · ${d.tahun} · ${d.skor} dari ${d.maks} poin`));
+  $("isiIndeks").replaceChildren(kepala, ...d.dimensi.map(([nama, a, b]) => {
+    const div = elemen("div", "", "dimensi");
+    const bar = elemen("progress");
+    bar.max = b;
+    bar.value = a;
+    bar.setAttribute("aria-label", nama);
+    div.append(elemen("span", nama), bar, elemen("span", `${a}/${b} (${persen(a, b)}%)`));
+    return div;
+  }), ...lama.map((x) => elemen("p", `${x.tahun}: ${persen(x.skor, x.maks)} (${x.status})`)), elemen("small", d.sumber));
+  $("indeks").hidden = $("ubinIndeks").hidden = false;
+}
+
 // Ambil bagian yang sudah ada, atau buat baru beserta menunya
 function bagian(id, judul) {
   let sec = $(id);
@@ -130,7 +169,7 @@ function tampilkan(rows) {
   [
     ["sejarah", "Sejarah Desa"], ["visimisi", "Visi dan Misi"], ["perangkat", "Perangkat Desa"],
     ["lembaga", "Lembaga Desa"], ["agenda", "Agenda"], ["berita", "Berita Desa"],
-    ["potensi", "Potensi dan UMKM"], ["apbdes", "APBDes"], ["galeri", "Galeri"], ["unduhan", "Unduhan"],
+    ["wisata", "Wisata Desa"], ["potensi", "Potensi dan UMKM"], ["apbdes", "APBDes"], ["galeri", "Galeri"], ["unduhan", "Unduhan"],
   ].forEach(([jenis, judul]) => {
     let data = pilih(jenis);
     if (!data.length) return;
@@ -156,6 +195,37 @@ function tampilkan(rows) {
       return d;
     }));
   }
+
+  // Menu Jelajahi: isi dari Kelola Web menambah menu bawaan
+  const terlama = (jenis) => [...pilih(jenis)].reverse();
+  terlama("menu").filter((r) => /^(https:\/\/|#)/i.test(r.info)).forEach((r) => {
+    const a = elemen("a", "");
+    a.href = r.info;
+    if (!r.info.startsWith("#")) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    a.append(elemen("span", r.isi || "🔗"), r.judul);
+    document.querySelector(".ubin").append(a);
+  });
+  terlama("statistik").forEach((r) => {
+    const div = elemen("div");
+    div.append(elemen("dt", r.judul), elemen("dd", Number(r.info || 0).toLocaleString("id-ID")));
+    document.querySelector(".stats").append(div);
+  });
+  const sambut = pilih("sambutan")[0];
+  if (sambut) {
+    const wadah = document.querySelector("#sambutan .sambut");
+    const teks = elemen("div");
+    teks.append(elemen("p", sambut.isi, "isi"), elemen("strong", sambut.judul));
+    if (sambut.ada_gambar) {
+      const img = elemen("img");
+      img.src = urlGambar(sambut);
+      img.alt = sambut.judul;
+      wadah.append(img);
+    }
+    wadah.append(teks);
+    $("sambutan").hidden = false;
+  }
+  tampilIndeks(pilih("idm"));
+  if (pilih("jam")[0]) aturJam(pilih("jam")[0]);
 
   const banner = pilih("banner")[0];
   if (banner) {
@@ -206,7 +276,7 @@ function tampilkan(rows) {
       a.href = bagian.includes("@") ? `mailto:${bagian}` : `tel:${bagian.replace(/-/g, "")}`;
       teks.append(a);
     });
-    kolom.replaceChildren(elemen("h3", kontak.judul), teks, sosial, $("buka"));
+    kolom.replaceChildren(elemen("h3", kontak.judul), teks, sosial, $("jam"), $("buka"));
   }
 }
 
@@ -214,7 +284,7 @@ if (new URLSearchParams(location.search).has("pratinjau")) {
   window.addEventListener("message", (event) => {
     if (event.origin !== location.origin || !Array.isArray(event.data?.rows)) return;
     tampilkan(event.data.rows);
-    const tujuan = { banner: "beranda", visimisi: "visimisi" }[event.data.fokus] || event.data.fokus;
+    const tujuan = { banner: "beranda", menu: "jelajahi", jam: "kontak", sosial: "kontak" }[event.data.fokus] || event.data.fokus;
     $(tujuan)?.scrollIntoView();
   });
 } else {

@@ -3,7 +3,8 @@ const db = require("../config/database");
 const { requireAuth } = require("../lib/security");
 
 const JENIS = ["banner", "profil", "pengumuman", "berita", "galeri", "perangkat",
-  "sejarah", "visimisi", "agenda", "potensi", "lembaga", "apbdes", "layanan", "unduhan", "kontak", "sosial"];
+  "sejarah", "visimisi", "agenda", "potensi", "lembaga", "apbdes", "layanan", "unduhan", "kontak", "sosial",
+  "sambutan", "menu", "wisata", "statistik", "jam", "idm"];
 const KOLOM = "id, jenis, judul, isi, info, tayang, dibuat, gambar IS NOT NULL AS ada_gambar";
 
 const wrap = (fn) => (req, res) =>
@@ -14,7 +15,7 @@ const wrap = (fn) => (req, res) =>
 
 // Publik: hanya yang ditayangkan
 router.get("/", wrap(async (req, res) => {
-  const r = await db.query(`SELECT ${KOLOM} FROM konten WHERE tayang ORDER BY dibuat DESC LIMIT 100`);
+  const r = await db.query(`SELECT ${KOLOM} FROM konten WHERE tayang ORDER BY dibuat DESC LIMIT 300`);
   res.json(r.rows);
 }));
 

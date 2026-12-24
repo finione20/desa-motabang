@@ -31,8 +31,8 @@ select * from (values
 ('kontak','Kantor Desa Motabang','Kecamatan Lolak, Kabupaten Bolaang Mongondow, Sulawesi Utara
 Telepon: 0858-2225-0680
 Email: desamotabang2006@gmail.com
-Senin–Jumat: 08.00–16.00
-Sabtu: 08.00–12.00
+Senin–Jumat: 08.00–15.00
+Sabtu, Minggu, dan hari besar: Libur
 Minggu: Tutup','',null::text,now() - interval '0 seconds')
 ) as v(jenis, judul, isi, info, gambar, dibuat)
 where not exists (select 1 from public.konten where jenis = 'kontak');
